@@ -315,18 +315,19 @@
     border-radius: 8px;
     padding: 6px 10px;
     text-align: center;
-    cursor: pointer;
   }
 
   .deck-pile {
     background: #27272a;
     color: #fde047;
     border: 2px solid #facc15;
+    cursor: default;
   }
 
   .sandia-zone {
     background: #ffffff;
     border: 2px solid #15803d;
+    cursor: pointer;
   }
   .sandia-zone.highlight {
     background: #bbf7d0;
@@ -460,7 +461,7 @@
 <header>
   <h1>ROT – 1v1 EN VIVO</h1>
   <div id="status-bar">Conectando sala...</div>
-  <div id="timer-badge">⏱ 10s</div>
+  <div id="timer-badge">⏱ 20s</div>
   <div id="deck-counter" style="font-size:0.8rem; color:#fde047; font-weight:bold;">Mazo: 0</div>
 </header>
 
@@ -491,7 +492,7 @@
   <div class="center-divider">
     <div class="deck-pile" id="deck-pile">
       <div style="font-size:0.74rem; font-weight:800;">🃏 MAZO CENTRAL</div>
-      <div id="deck-pile-sub" style="font-size:0.65rem; color:#e4e4e7;">Tira primero para comer</div>
+      <div id="deck-pile-sub" style="font-size:0.65rem; color:#e4e4e7;">+1 carta automática por turno</div>
     </div>
     <div class="sandia-zone" id="sandia-slot">
       <strong style="color:#15803d; font-size:0.78rem;">🍉 META: SANDÍA 🍉</strong>
@@ -506,17 +507,16 @@
 
   <div class="field-label">
     <span id="bottom-field-title">TU CAMPO (J1)</span>
-    <span id="bottom-count">Campo: 0/15</span>
+    <span id="bottom-count">Campo: 0/15 • Mano: 0</span>
   </div>
 </div>
 
 <div id="controls-panel">
   <div class="actions-row">
     <div style="font-size:0.72rem; color:#d4d4d8;">
-      10s/tirada • Tira primero y luego come • Batido elimina vertical
+      20s/turno • Robo automático (+1/turno) • Sin límite de mano
     </div>
     <div style="display:flex; gap:5px; flex-wrap:wrap;">
-      <button class="btn btn-draw" id="draw-btn">Agarrar (0/1)</button>
       <button class="btn btn-secondary" id="attack-btn">Ataque (0/1)</button>
       <button class="btn" id="end-turn-btn">Terminar Turno</button>
     </div>
@@ -549,7 +549,7 @@
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
 
-  const TURN_SECONDS = 10;
+  const TURN_SECONDS = 20;
 
   const ROW_1_BASE = ['pera', 'cereza', 'fresa', 'uva', 'kiwi', 'durazno'];
   const ROW_2 = ['banana', 'naranja', 'manzana', 'papaya', 'limon'];
@@ -610,6 +610,7 @@
   let unsubscribeRoom = null;
   let timerInterval = null;
   let remainingSeconds = TURN_SECONDS;
+  let autoAdvancingTurn = false;
 
   function getCardImagePath(fruit, state, mode) {
     if (fruit === 'sandia') return `img/sandia_${state}.jpg`;
@@ -656,6 +657,10 @@
         p2Hand.push(deck.pop());
       }
       if (p1Hand.some(c => ROW_1_BASE.includes(c.fruit)) && p2Hand.some(c => ROW_1_BASE.includes(c.fruit))) {
+        // Jugador 1 recibe automáticamente su carta inicial de turno
+        if (deck.length > 0) {
+          p1Hand.push(deck.pop());
+        }
         return {
           deck,
           hands: { p1: p1Hand, p2: p2Hand },
@@ -666,11 +671,9 @@
           usedFruitAttacks: { p1: {}, p2: {} },
           turn: 'p1',
           turnStartedAt: Date.now(),
-          playedActionThisTurn: false,
           attackedThisTurn: false,
-          drewThisTurn: false,
           winner: null,
-          lastLog: 'Nueva partida 1v1 (10s por tirada, tira primero y luego come). Turno de Jugador 1.'
+          lastLog: 'Nueva partida 1v1 (20s/turno, robo automático al iniciar turno). Turno de Jugador 1.'
         };
       }
     }
@@ -702,9 +705,7 @@
       },
       turn: raw?.turn || 'p1',
       turnStartedAt: raw?.turnStartedAt || Date.now(),
-      playedActionThisTurn: Boolean(raw?.playedActionThisTurn),
       attackedThisTurn: Boolean(raw?.attackedThisTurn),
-      drewThisTurn: Boolean(raw?.drewThisTurn),
       winner: raw?.winner || null,
       lastLog: raw?.lastLog || 'Esperando jugada...'
     };
@@ -726,6 +727,7 @@
         return;
       }
       gameState = normalizeState(val);
+      autoAdvancingTurn = false;
       if (gameState.turn !== myRole) {
         selectedHandIndex = null;
         attackMode = false;
@@ -753,7 +755,7 @@
     remainingSeconds = getRemainingSeconds();
     if (timerInterval) clearInterval(timerInterval);
 
-    timerInterval = setInterval(() => {
+    timerInterval = setInterval(async () => {
       if (!gameState || gameState.winner) {
         remainingSeconds = TURN_SECONDS;
         renderTimerBadge();
@@ -761,12 +763,15 @@
       }
       remainingSeconds = getRemainingSeconds();
       renderTimerBadge();
-      if (remainingSeconds <= 0 && gameState.turn === myRole) {
+
+      if (remainingSeconds <= 0 && gameState.turn === myRole && !autoAdvancingTurn) {
+        autoAdvancingTurn = true;
         selectedHandIndex = null;
         attackMode = false;
         activeSemillaSlot = null;
         activeSemillaFruit = null;
         activeBatidoSlot = null;
+        await handleEndTurn(true);
       }
     }, 250);
   }
@@ -774,12 +779,12 @@
   function renderTimerBadge() {
     const badge = document.getElementById('timer-badge');
     if (!gameState || gameState.winner) {
-      badge.textContent = '⏱ 10s';
+      badge.textContent = '⏱ 20s';
       badge.classList.remove('urgent');
       return;
     }
     badge.textContent = `⏱ ${remainingSeconds}s`;
-    badge.classList.toggle('urgent', remainingSeconds <= 3 && gameState.turn === myRole);
+    badge.classList.toggle('urgent', remainingSeconds <= 5 && gameState.turn === myRole);
   }
 
   function canPlaceFruitOnBoard(owner, fruit) {
@@ -847,24 +852,6 @@
     return gameState && !gameState.winner && gameState.turn === myRole;
   }
 
-  async function handleDrawCard() {
-    if (!canStillPlayInTurn()) return;
-    if (!gameState.playedActionThisTurn || gameState.drewThisTurn) return;
-
-    const myHand = [...gameState.hands[myRole]];
-    const deck = [...gameState.deck];
-    if (deck.length === 0 || myHand.length >= 8) return;
-
-    const drawn = deck.pop();
-    myHand.push(drawn);
-    const next = structuredClone(gameState);
-    next.deck = deck;
-    next.hands[myRole] = myHand;
-    next.drewThisTurn = true;
-    next.lastLog = `${myRole === 'p1' ? 'Jugador 1' : 'Jugador 2'} agarró una carta después de tirar.`;
-    await saveGameState(next);
-  }
-
   function handleSelectHand(idx) {
     if (!canStillPlayInTurn()) return;
     activeSemillaSlot = null;
@@ -894,7 +881,6 @@
       const next = structuredClone(gameState);
       next.activators[myRole][slotIdx] = { type: selectedCard.fruit };
       next.hands[myRole].splice(selectedHandIndex, 1);
-      next.playedActionThisTurn = true;
       next.lastLog = `${myRole === 'p1' ? 'Jugador 1' : 'Jugador 2'} colocó un activador oculto.`;
       selectedHandIndex = null;
       await saveGameState(next);
@@ -914,7 +900,6 @@
       next.sandiaOwner = null;
       next.sandiaCard = null;
       next.activators[myRole][slotIdx] = null;
-      next.playedActionThisTurn = true;
       next.lastLog = `🐛 ¡${actorName} ACTIVÓ EL GUSANO! Se comió la Sandía del rival y frenó su victoria.`;
       await saveGameState(next);
       return;
@@ -944,7 +929,6 @@
     const next = structuredClone(gameState);
     const actorName = myRole === 'p1' ? 'Jugador 1' : 'Jugador 2';
     next.activators[myRole][activeSemillaSlot] = null;
-    next.playedActionThisTurn = true;
 
     if (fruitChoice === 'sandia') {
       const enemyHasGusano = next.activators[getEnemyRole()].some(a => a && a.type === 'gusano');
@@ -983,7 +967,6 @@
       }
     }
     next.activators[myRole][activeBatidoSlot] = null;
-    next.playedActionThisTurn = true;
     next.lastLog = `🥤 ¡${actorName} activó BATIDO vertical y licuó ${removedCount} fruta(s) en ${lane.label} del rival!`;
     activeBatidoSlot = null;
     await saveGameState(next);
@@ -1016,7 +999,6 @@
       const next = structuredClone(gameState);
       next.usedFruitAttacks[myRole][fruit] = true;
       next.attackedThisTurn = true;
-      next.playedActionThisTurn = true;
 
       if (fromHand) {
         next.hands[myRole].splice(selectedHandIndex, 1);
@@ -1052,7 +1034,6 @@
       const next = structuredClone(gameState);
       next.board[myRole][fruit] = { state: card.state, mode: 'avance' };
       next.hands[myRole].splice(selectedHandIndex, 1);
-      next.playedActionThisTurn = true;
       next.lastLog = `${myRole === 'p1' ? 'Jugador 1' : 'Jugador 2'} colocó ${fruit.toUpperCase()} (${card.state}).`;
       selectedHandIndex = null;
       await saveGameState(next);
@@ -1073,7 +1054,6 @@
     next.hands[myRole].splice(selectedHandIndex, 1);
     next.sandiaOwner = myRole;
     next.sandiaCard = card;
-    next.playedActionThisTurn = true;
 
     if (!enemyHasGusano) {
       next.winner = myRole;
@@ -1086,7 +1066,7 @@
     await saveGameState(next);
   }
 
-  async function handleEndTurn() {
+  async function handleEndTurn(byTimeout = false) {
     if (!isMyTurn()) return;
     const nextRole = getEnemyRole();
     const next = structuredClone(gameState);
@@ -1098,12 +1078,19 @@
       return;
     }
 
+    // Robo automático de 1 carta del mazo central para el jugador que inicia turno (sin límite de mano)
+    let drewNote = ' (mazo vacío)';
+    if (next.deck.length > 0) {
+      const drawn = next.deck.pop();
+      next.hands[nextRole].push(drawn);
+      drewNote = ' (+1 carta automática)';
+    }
+
+    const prefix = byTimeout ? '⏱ Tiempo agotado. ' : '';
     next.turn = nextRole;
     next.turnStartedAt = Date.now();
-    next.playedActionThisTurn = false;
     next.attackedThisTurn = false;
-    next.drewThisTurn = false;
-    next.lastLog = `Turno de ${next.turn === 'p1' ? 'Jugador 1' : 'Jugador 2'} (10s por tirada).`;
+    next.lastLog = `${prefix}Turno de ${next.turn === 'p1' ? 'Jugador 1' : 'Jugador 2'}${drewNote}.`;
     selectedHandIndex = null;
     attackMode = false;
     activeSemillaSlot = null;
@@ -1307,7 +1294,7 @@
     } else if (isMyTurn()) {
       document.getElementById('status-bar').textContent = canPlayNow
         ? `TU TURNO (${myRole === 'p1' ? 'J1' : 'J2'})`
-        : '⏱ Tiempo agotado: ya no puedes tirar';
+        : '⏱ Tiempo agotado: pasando turno...';
     } else {
       document.getElementById('status-bar').textContent = `Turno rival (${gameState.turn === 'p1' ? 'J1' : 'J2'})`;
     }
@@ -1315,7 +1302,7 @@
     document.getElementById('top-field-title').textContent = `RIVAL (${enemyRole === 'p1' ? 'J1' : 'J2'})`;
     document.getElementById('bottom-field-title').textContent = `TU CAMPO (${myRole === 'p1' ? 'J1' : 'J2'})`;
     document.getElementById('top-count').textContent = `Campo: ${Object.keys(gameState.board[enemyRole]).length}/15 • Mano: ${enemyHand.length}`;
-    document.getElementById('bottom-count').textContent = `Campo: ${Object.keys(gameState.board[myRole]).length}/15`;
+    document.getElementById('bottom-count').textContent = `Campo: ${Object.keys(gameState.board[myRole]).length}/15 • Mano: ${myHand.length}`;
 
     const myPath = getWinningPathFruits(myRole);
     const canWin = myPath.length >= 4;
@@ -1335,13 +1322,6 @@
         ? '✅ ¡Camino listo para Sandía!'
         : `Tu camino conectado: ${myPath.length}/4 escalones`;
     }
-
-    const canDrawNow = canPlayNow && gameState.playedActionThisTurn && !gameState.drewThisTurn && gameState.deck.length > 0 && myHand.length < 8;
-    document.getElementById('draw-btn').disabled = !canDrawNow;
-    document.getElementById('draw-btn').textContent = `Agarrar (${gameState.drewThisTurn ? '1' : '0'}/1)`;
-    document.getElementById('deck-pile-sub').textContent = !gameState.playedActionThisTurn
-      ? 'Tira primero para comer'
-      : (gameState.drewThisTurn ? 'Ya comiste en este turno' : 'Toca para agarrar');
 
     document.getElementById('attack-btn').disabled = !canPlayNow || gameState.attackedThisTurn;
     document.getElementById('attack-btn').textContent = attackMode ? 'Cancelar' : `Ataque (${gameState.attackedThisTurn ? '1' : '0'}/1)`;
@@ -1374,10 +1354,8 @@
     const fresh = createInitialGameState();
     await saveGameState(fresh);
   };
-  document.getElementById('deck-pile').onclick = handleDrawCard;
-  document.getElementById('draw-btn').onclick = handleDrawCard;
   document.getElementById('attack-btn').onclick = handleToggleAttack;
-  document.getElementById('end-turn-btn').onclick = handleEndTurn;
+  document.getElementById('end-turn-btn').onclick = () => handleEndTurn(false);
   document.getElementById('sandia-slot').onclick = handlePlaceSandia;
 
   connectToRoom();
