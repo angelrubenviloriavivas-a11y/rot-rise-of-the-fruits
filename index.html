@@ -455,4 +455,1279 @@
     font-size: 0.5rem;
     font-weight: 900;
     box-shadow: 0 0 18px rgba(250, 204, 21, 0.95);
-    transition: left 0.42s cubic-bezier(0.2,
+    transition: left 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15), top 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15), transform 0.42s ease, opacity 0.42s ease;
+  }
+
+  .fx-warp-card.teleporting {
+    transform: scale(1.28) rotate(8deg);
+    filter: brightness(1.6) drop-shadow(0 0 14px #38bdf8);
+  }
+
+  .fx-warp-card.strike-done {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+
+  .state-verde { background-color: var(--verde); }
+  .state-madura { background-color: var(--madura); }
+  .state-podrida { background-color: var(--podrida); }
+  .state-especial { background: linear-gradient(135deg, #1e293b, #0f172a); border-color: #facc15; }
+
+  .card-tag {
+    background: rgba(0,0,0,0.78);
+    padding: 1px 2px;
+    border-radius: 2px;
+    width: 100%;
+    text-align: center;
+    text-transform: uppercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #controls-panel {
+    background: #27272a;
+    border: 1px solid #3f3f46;
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .actions-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  #hand {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 4px 2px;
+    min-height: 104px;
+  }
+
+  .hand-card {
+    min-width: 74px;
+    height: 98px;
+    border-radius: 8px;
+    border: 2px solid #71717a;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: bold;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+
+  .hand-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .hand-card.selected {
+    border: 3px solid #facc15;
+    transform: translateY(-6px);
+    box-shadow: 0 6px 14px rgba(250, 204, 21, 0.35);
+  }
+
+  #effect-modal {
+    display: none;
+    background: #18181b;
+    border: 2px solid #facc15;
+    border-radius: 8px;
+    padding: 8px;
+    gap: 6px;
+    flex-direction: column;
+  }
+
+  #effect-modal.open {
+    display: flex;
+  }
+
+  .effect-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  #log {
+    font-size: 0.78rem;
+    color: #e4e4e7;
+    background: #18181b;
+    padding: 7px 10px;
+    border-radius: 6px;
+    border-left: 3px solid #facc15;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ROT – 1v1 EN VIVO</h1>
+  <div id="status-bar">Conectando sala...</div>
+  <div id="timer-badge">⏱ 20s</div>
+  <div id="deck-counter" style="font-size:0.8rem; color:#fde047; font-weight:bold;">Mazo: 0</div>
+</header>
+
+<div id="lobby-bar">
+  <div class="role-controls">
+    <span>Sala:</span>
+    <input type="text" id="room-input" value="sala-rot-1">
+    <button class="btn btn-secondary" id="join-room-btn">Entrar</button>
+  </div>
+  <div class="role-controls">
+    <button class="btn btn-role active" id="role-p1-btn">Soy Jugador 1</button>
+    <button class="btn btn-role" id="role-p2-btn">Soy Jugador 2</button>
+    <button class="btn" id="reset-game-btn">Nueva Partida</button>
+  </div>
+</div>
+
+<div id="board">
+  <div id="fx-layer"></div>
+
+  <div class="field-label">
+    <span id="top-field-title">RIVAL (J2)</span>
+    <span id="top-count">Campo: 0/15 • Mano: 0</span>
+  </div>
+
+  <div class="arena-split">
+    <div class="player-field" id="top-field"></div>
+    <div class="activators-col" id="top-activators"></div>
+  </div>
+
+  <div class="center-divider">
+    <div class="deck-pile" id="deck-pile">
+      <div style="font-size:0.74rem; font-weight:800;">🃏 MAZO CENTRAL</div>
+      <div id="deck-pile-sub" style="font-size:0.65rem; color:#e4e4e7;">+1 carta automática por turno</div>
+    </div>
+    <div class="sandia-zone" id="sandia-slot">
+      <strong style="color:#15803d; font-size:0.78rem;">🍉 META: SANDÍA 🍉</strong>
+      <div id="sandia-status" style="font-size:0.66rem; color:#3f3f46;">Conecta 4 escalones hasta arriba</div>
+    </div>
+  </div>
+
+  <div class="arena-split">
+    <div class="player-field" id="bottom-field"></div>
+    <div class="activators-col" id="bottom-activators"></div>
+  </div>
+
+  <div class="field-label">
+    <span id="bottom-field-title">TU CAMPO (J1)</span>
+    <span id="bottom-count">Campo: 0/15 • Mano: 0</span>
+  </div>
+</div>
+
+<div id="controls-panel">
+  <div class="actions-row">
+    <div style="font-size:0.72rem; color:#d4d4d8;">
+      20s/turno • Invocación y teletransporte de ataque • Más frutas en campo gana si se agota
+    </div>
+    <div style="display:flex; gap:5px; flex-wrap:wrap;">
+      <button class="btn btn-secondary" id="attack-btn">Ataque (0/1)</button>
+      <button class="btn" id="end-turn-btn">Terminar Turno</button>
+    </div>
+  </div>
+
+  <div id="effect-modal">
+    <div id="effect-title" style="font-size:0.78rem; font-weight:bold; color:#fde047;"></div>
+    <div class="effect-options" id="effect-options"></div>
+  </div>
+
+  <div id="hand"></div>
+  <div id="log">Elige tu rol (Jugador 1 o Jugador 2) y toca Nueva Partida.</div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBG8p70MQOzflBxNEovyhcPfW5Dw4tG05k",
+    authDomain: "rot-juego.firebaseapp.com",
+    databaseURL: "https://rot-juego-default-rtdb.firebaseio.com",
+    projectId: "rot-juego",
+    storageBucket: "rot-juego.firebasestorage.app",
+    messagingSenderId: "589862192662",
+    appId: "1:589862192662:web:c2a534a6efc1546c7a9737",
+    measurementId: "G-TG93G0FSTH"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const TURN_SECONDS = 20;
+
+  const ROW_1_BASE = ['pera', 'cereza', 'fresa', 'uva', 'kiwi', 'durazno'];
+  const ROW_2 = ['banana', 'naranja', 'manzana', 'papaya', 'limon'];
+  const ROW_3 = ['pina', 'coco', 'mango'];
+  const ROW_4 = ['guayaba'];
+  const FRUITS = [...ROW_1_BASE, ...ROW_2, ...ROW_3, ...ROW_4];
+  const STATES = ['verde', 'madura', 'podrida'];
+  const SPECIAL_TYPES = ['gusano', 'semilla', 'batido'];
+
+  const VERTICAL_LANES = [
+    { label: 'Carril 1 (Pera → Banana → Piña → Guayaba)', fruits: ['pera', 'banana', 'pina', 'guayaba'] },
+    { label: 'Carril 2 (Cereza → Banana/Naranja → Piña/Coco → Guayaba)', fruits: ['cereza', 'banana', 'naranja', 'pina', 'coco', 'guayaba'] },
+    { label: 'Carril 3 (Fresa → Naranja/Manzana → Coco → Guayaba)', fruits: ['fresa', 'naranja', 'manzana', 'coco', 'guayaba'] },
+    { label: 'Carril 4 (Uva → Manzana/Papaya → Coco/Mango → Guayaba)', fruits: ['uva', 'manzana', 'papaya', 'coco', 'mango', 'guayaba'] },
+    { label: 'Carril 5 (Kiwi → Papaya/Limón → Mango → Guayaba)', fruits: ['kiwi', 'papaya', 'limon', 'mango', 'guayaba'] },
+    { label: 'Carril 6 (Durazno → Limón → Mango → Guayaba)', fruits: ['durazno', 'limon', 'mango', 'guayaba'] }
+  ];
+
+  const PREREQUISITES = {
+    pera: [], cereza: [], fresa: [], uva: [], kiwi: [], durazno: [],
+    banana: ['pera', 'cereza'],
+    naranja: ['cereza', 'fresa'],
+    manzana: ['fresa', 'uva'],
+    papaya: ['uva', 'kiwi'],
+    limon: ['kiwi', 'durazno'],
+    pina: ['banana', 'naranja'],
+    coco: ['naranja', 'manzana', 'papaya'],
+    mango: ['papaya', 'limon'],
+    guayaba: ['pina', 'coco', 'mango']
+  };
+
+  const PATH_GRAPH = {
+    pera: ['banana'],
+    cereza: ['banana', 'naranja'],
+    fresa: ['naranja', 'manzana'],
+    uva: ['manzana', 'papaya'],
+    kiwi: ['papaya', 'limon'],
+    durazno: ['limon'],
+    banana: ['pina'],
+    naranja: ['pina', 'coco'],
+    manzana: ['coco'],
+    papaya: ['coco', 'mango'],
+    limon: ['mango'],
+    pina: ['guayaba'],
+    coco: ['guayaba'],
+    mango: ['guayaba'],
+    guayaba: ['sandia']
+  };
+
+  let myRole = 'p1';
+  let roomId = 'sala-rot-1';
+  let gameState = null;
+  let selectedHandIndex = null;
+  let attackMode = false;
+  let activeSemillaSlot = null;
+  let activeSemillaFruit = null;
+  let activeBatidoSlot = null;
+  let unsubscribeRoom = null;
+  let timerInterval = null;
+  let remainingSeconds = TURN_SECONDS;
+  let autoAdvancingTurn = false;
+  let pendingSummonKey = null;
+  let pendingHitKey = null;
+
+  function getCardImagePath(fruit, state, mode) {
+    if (fruit === 'sandia') return `img/sandia_${state}.jpg`;
+    if (SPECIAL_TYPES.includes(fruit)) return `img/${fruit}.jpg`;
+    return `img/${fruit}_${state}_${mode}.jpg`;
+  }
+
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function buildCoherentDeck() {
+    const deck = [];
+    for (const fruit of FRUITS) {
+      for (const state of STATES) {
+        deck.push({ fruit, state });
+      }
+    }
+    for (const state of STATES) {
+      deck.push({ fruit: 'sandia', state });
+    }
+    for (const sp of SPECIAL_TYPES) {
+      deck.push({ fruit: sp, state: 'especial' });
+      deck.push({ fruit: sp, state: 'especial' });
+    }
+    return shuffleArray(deck);
+  }
+
+  function createInitialGameState() {
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const deck = buildCoherentDeck();
+      const p1Hand = [];
+      const p2Hand = [];
+      for (let i = 0; i < 6; i++) {
+        p1Hand.push(deck.pop());
+        p2Hand.push(deck.pop());
+      }
+      if (p1Hand.some(c => ROW_1_BASE.includes(c.fruit)) && p2Hand.some(c => ROW_1_BASE.includes(c.fruit))) {
+        if (deck.length > 0) {
+          p1Hand.push(deck.pop());
+        }
+        return {
+          deck,
+          hands: { p1: p1Hand, p2: p2Hand },
+          board: { p1: {}, p2: {} },
+          activators: { p1: [null, null, null], p2: [null, null, null] },
+          sandiaCard: null,
+          sandiaOwner: null,
+          usedFruitAttacks: { p1: {}, p2: {} },
+          turn: 'p1',
+          turnStartedAt: Date.now(),
+          attackedThisTurn: false,
+          winner: null,
+          lastFx: null,
+          lastLog: 'Nueva partida 1v1 (20s/turno, robo automático al iniciar turno). Turno de Jugador 1.'
+        };
+      }
+    }
+    return null;
+  }
+
+  function normalizeState(raw) {
+    const act1 = raw?.activators?.p1 || [null, null, null];
+    const act2 = raw?.activators?.p2 || [null, null, null];
+    return {
+      deck: raw?.deck || [],
+      hands: {
+        p1: raw?.hands?.p1 || [],
+        p2: raw?.hands?.p2 || []
+      },
+      board: {
+        p1: raw?.board?.p1 || {},
+        p2: raw?.board?.p2 || {}
+      },
+      activators: {
+        p1: [act1[0] || null, act1[1] || null, act1[2] || null],
+        p2: [act2[0] || null, act2[1] || null, act2[2] || null]
+      },
+      sandiaCard: raw?.sandiaCard || null,
+      sandiaOwner: raw?.sandiaOwner || null,
+      usedFruitAttacks: {
+        p1: raw?.usedFruitAttacks?.p1 || {},
+        p2: raw?.usedFruitAttacks?.p2 || {}
+      },
+      turn: raw?.turn || 'p1',
+      turnStartedAt: raw?.turnStartedAt || Date.now(),
+      attackedThisTurn: Boolean(raw?.attackedThisTurn),
+      winner: raw?.winner || null,
+      lastFx: raw?.lastFx || null,
+      lastLog: raw?.lastLog || 'Esperando jugada...'
+    };
+  }
+
+  function getSlotElement(owner, fruit) {
+    const containerId = owner === myRole ? 'bottom-field' : 'top-field';
+    return document.querySelector(`#${containerId} [data-fruit="${fruit}"]`);
+  }
+
+  function getRelativeCenter(el, boardEl) {
+    const elRect = el.getBoundingClientRect();
+    const bRect = boardEl.getBoundingClientRect();
+    return {
+      x: elRect.left - bRect.left + elRect.width / 2,
+      y: elRect.top - bRect.top + elRect.height / 2
+    };
+  }
+
+  function playSummonVisual(owner, fruit) {
+    pendingSummonKey = `${owner}:${fruit}`;
+    const boardEl = document.getElementById('board');
+    const fxLayer = document.getElementById('fx-layer');
+    const slotEl = getSlotElement(owner, fruit);
+    if (!slotEl || !boardEl || !fxLayer) return;
+
+    slotEl.classList.add('summon-flash');
+    const pos = getRelativeCenter(slotEl, boardEl);
+    const ring = document.createElement('div');
+    ring.className = 'fx-ring';
+    ring.style.left = `${pos.x}px`;
+    ring.style.top = `${pos.y}px`;
+    fxLayer.appendChild(ring);
+
+    setTimeout(() => {
+      slotEl.classList.remove('summon-flash');
+      ring.remove();
+      if (pendingSummonKey === `${owner}:${fruit}`) pendingSummonKey = null;
+    }, 580);
+  }
+
+  function playTeleportAttackVisual(attackerRole, defenderRole, fruit, attackerState, onImpact) {
+    const boardEl = document.getElementById('board');
+    const fxLayer = document.getElementById('fx-layer');
+    const fromSlot = getSlotElement(attackerRole, fruit) || document.getElementById('bottom-field');
+    const toSlot = getSlotElement(defenderRole, fruit);
+
+    if (!toSlot || !boardEl || !fxLayer) {
+      if (onImpact) onImpact();
+      return;
+    }
+
+    const startPos = getRelativeCenter(fromSlot, boardEl);
+    const endPos = getRelativeCenter(toSlot, boardEl);
+
+    const warpCard = document.createElement('div');
+    warpCard.className = `fx-warp-card state-${attackerState || 'madura'} teleporting`;
+    warpCard.style.backgroundImage = `url('${getCardImagePath(fruit, attackerState || 'madura', 'avance')}')`;
+    warpCard.style.left = `${startPos.x}px`;
+    warpCard.style.top = `${startPos.y}px`;
+    warpCard.innerHTML = `<span class="card-tag">${fruit}</span>`;
+    fxLayer.appendChild(warpCard);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        warpCard.style.left = `${endPos.x}px`;
+        warpCard.style.top = `${endPos.y}px`;
+      });
+    });
+
+    setTimeout(() => {
+      warpCard.classList.remove('teleporting');
+      warpCard.classList.add('strike-done');
+
+      const hitRing = document.createElement('div');
+      hitRing.className = 'fx-ring hit';
+      hitRing.style.left = `${endPos.x}px`;
+      hitRing.style.top = `${endPos.y}px`;
+      fxLayer.appendChild(hitRing);
+
+      toSlot.classList.add('hit-flash');
+      pendingHitKey = `${defenderRole}:${fruit}`;
+
+      if (onImpact) onImpact();
+
+      setTimeout(() => {
+        warpCard.remove();
+        hitRing.remove();
+        toSlot.classList.remove('hit-flash');
+        if (pendingHitKey === `${defenderRole}:${fruit}`) pendingHitKey = null;
+      }, 520);
+    }, 430);
+  }
+
+  function triggerRemoteFxIfNew(prevState, nextState) {
+    const fx = nextState?.lastFx;
+    if (!fx || !fx.id) return;
+    if (prevState?.lastFx?.id === fx.id) return;
+
+    if (fx.type === 'summon') {
+      playSummonVisual(fx.owner, fx.fruit);
+    } else if (fx.type === 'teleport_attack') {
+      playTeleportAttackVisual(fx.attackerRole, fx.defenderRole, fx.fruit, fx.attackerState, null);
+    }
+  }
+
+  function countFieldFruits(stateObj, owner) {
+    const field = stateObj?.board?.[owner] || {};
+    return Object.keys(field).filter(fruit => FRUITS.includes(fruit)).length;
+  }
+
+  function hasAnyGuayabaAvailable(stateObj) {
+    if ((stateObj.board?.p1 && stateObj.board.p1.guayaba) || (stateObj.board?.p2 && stateObj.board.p2.guayaba)) {
+      return true;
+    }
+    if ((stateObj.deck || []).some(c => c.fruit === 'guayaba')) return true;
+    if ((stateObj.hands?.p1 || []).some(c => c.fruit === 'guayaba')) return true;
+    if ((stateObj.hands?.p2 || []).some(c => c.fruit === 'guayaba')) return true;
+
+    const p1HasSemilla = (stateObj.hands?.p1 || []).some(c => c.fruit === 'semilla') ||
+      (stateObj.activators?.p1 || []).some(a => a && a.type === 'semilla');
+    const p2HasSemilla = (stateObj.hands?.p2 || []).some(c => c.fruit === 'semilla') ||
+      (stateObj.activators?.p2 || []).some(a => a && a.type === 'semilla');
+
+    return p1HasSemilla || p2HasSemilla;
+  }
+
+  function playerHasAnyPlayableMove(stateObj, role) {
+    const hand = stateObj.hands?.[role] || [];
+    const board = stateObj.board?.[role] || {};
+    const enemy = role === 'p1' ? 'p2' : 'p1';
+    const enemyBoard = stateObj.board?.[enemy] || {};
+    const acts = stateObj.activators?.[role] || [null, null, null];
+
+    for (const card of hand) {
+      if (SPECIAL_TYPES.includes(card.fruit) && acts.some(a => a === null)) {
+        return true;
+      }
+      if (card.fruit === 'sandia') {
+        if (hasPathToSandiaForState(stateObj, role)) return true;
+      } else if (FRUITS.includes(card.fruit) && !board[card.fruit]) {
+        const reqs = PREREQUISITES[card.fruit] || [];
+        if (reqs.length === 0 || reqs.some(r => Boolean(board[r]))) {
+          return true;
+        }
+      }
+    }
+
+    for (const act of acts) {
+      if (!act) continue;
+      if (act.type === 'gusano' && stateObj.sandiaOwner === enemy) return true;
+      if (act.type === 'batido' && Object.keys(enemyBoard).length > 0) return true;
+      if (act.type === 'semilla') {
+        const missing = FRUITS.filter(f => !board[f] &&
+          ((PREREQUISITES[f] || []).length === 0 || (PREREQUISITES[f] || []).some(r => Boolean(board[r]))));
+        if (missing.length > 0 || (hasPathToSandiaForState(stateObj, role) && stateObj.sandiaOwner !== role)) {
+          return true;
+        }
+      }
+    }
+
+    if (!stateObj.attackedThisTurn && stateObj.turn === role) {
+      for (const fruit of Object.keys(enemyBoard)) {
+        if (stateObj.usedFruitAttacks?.[role]?.[fruit]) continue;
+        if (board[fruit] || hand.some(c => c.fruit === fruit)) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  function evaluateEndgameIfDeadlocked(stateObj) {
+    if (stateObj.winner) return stateObj;
+
+    const deckEmpty = (stateObj.deck || []).length === 0;
+    const noGuayabaLeft = !hasAnyGuayabaAvailable(stateObj);
+    const p1CanAct = playerHasAnyPlayableMove(stateObj, 'p1');
+    const p2CanAct = playerHasAnyPlayableMove(stateObj, 'p2');
+
+    const outOfCardsDeadlock = deckEmpty && !p1CanAct && !p2CanAct;
+    const guayabaDeadlock = noGuayabaLeft && !stateObj.sandiaOwner;
+
+    if (!outOfCardsDeadlock && !guayabaDeadlock) {
+      return stateObj;
+    }
+
+    const p1Count = countFieldFruits(stateObj, 'p1');
+    const p2Count = countFieldFruits(stateObj, 'p2');
+    const reason = guayabaDeadlock
+      ? 'Ya no hay guayabas disponibles para llegar a la Sandía'
+      : 'Se agotó el mazo sin más jugadas';
+
+    if (p1Count > p2Count) {
+      stateObj.winner = 'p1';
+      stateObj.lastLog = `🏁 ${reason}. ¡GANA JUGADOR 1 por mayor campo (${p1Count} vs ${p2Count} frutas)!`;
+    } else if (p2Count > p1Count) {
+      stateObj.winner = 'p2';
+      stateObj.lastLog = `🏁 ${reason}. ¡GANA JUGADOR 2 por mayor campo (${p2Count} vs ${p1Count} frutas)!`;
+    } else {
+      stateObj.winner = 'draw';
+      stateObj.lastLog = `🤝 ${reason}. ¡EMPATE! Ambos tienen ${p1Count} fruta(s) en su campo.`;
+    }
+
+    return stateObj;
+  }
+
+  async function saveGameState(nextState) {
+    const evaluated = evaluateEndgameIfDeadlocked(nextState);
+    await set(ref(db, `rooms/${roomId}`), evaluated);
+  }
+
+  function connectToRoom() {
+    roomId = (document.getElementById('room-input').value || 'sala-rot-1').trim();
+    if (unsubscribeRoom) unsubscribeRoom();
+    const roomRef = ref(db, `rooms/${roomId}`);
+    unsubscribeRoom = onValue(roomRef, async (snapshot) => {
+      const val = snapshot.val();
+      if (!val) {
+        const fresh = createInitialGameState();
+        await saveGameState(fresh);
+        return;
+      }
+      const prevState = gameState;
+      const nextNormalized = normalizeState(val);
+      gameState = nextNormalized;
+      autoAdvancingTurn = false;
+      if (gameState.turn !== myRole) {
+        selectedHandIndex = null;
+        attackMode = false;
+        activeSemillaSlot = null;
+        activeSemillaFruit = null;
+        activeBatidoSlot = null;
+      }
+      syncTimerState();
+      renderAll();
+      triggerRemoteFxIfNew(prevState, nextNormalized);
+    });
+  }
+
+  function getRemainingSeconds() {
+    if (!gameState || gameState.winner) return TURN_SECONDS;
+    const elapsed = Math.floor((Date.now() - (gameState.turnStartedAt || Date.now())) / 1000);
+    return Math.max(0, TURN_SECONDS - elapsed);
+  }
+
+  function canStillPlayInTurn() {
+    if (!gameState || gameState.winner || gameState.turn !== myRole) return false;
+    return getRemainingSeconds() > 0;
+  }
+
+  function syncTimerState() {
+    remainingSeconds = getRemainingSeconds();
+    if (timerInterval) clearInterval(timerInterval);
+
+    timerInterval = setInterval(async () => {
+      if (!gameState || gameState.winner) {
+        remainingSeconds = TURN_SECONDS;
+        renderTimerBadge();
+        return;
+      }
+      remainingSeconds = getRemainingSeconds();
+      renderTimerBadge();
+
+      if (remainingSeconds <= 0 && gameState.turn === myRole && !autoAdvancingTurn) {
+        autoAdvancingTurn = true;
+        selectedHandIndex = null;
+        attackMode = false;
+        activeSemillaSlot = null;
+        activeSemillaFruit = null;
+        activeBatidoSlot = null;
+        await handleEndTurn(true);
+      }
+    }, 250);
+  }
+
+  function renderTimerBadge() {
+    const badge = document.getElementById('timer-badge');
+    if (!gameState || gameState.winner) {
+      badge.textContent = '⏱ 20s';
+      badge.classList.remove('urgent');
+      return;
+    }
+    badge.textContent = `⏱ ${remainingSeconds}s`;
+    badge.classList.toggle('urgent', remainingSeconds <= 5 && gameState.turn === myRole);
+  }
+
+  function canPlaceFruitOnBoard(owner, fruit) {
+    if (fruit === 'sandia') return hasPathToSandia(owner);
+    const reqs = PREREQUISITES[fruit] || [];
+    if (reqs.length === 0) return true;
+    return reqs.some(reqFruit => Boolean(gameState.board[owner][reqFruit]));
+  }
+
+  function getOccupiedStatesForFruit(fruit) {
+    const used = new Set();
+    if (gameState.board.p1?.[fruit]?.state) used.add(gameState.board.p1[fruit].state);
+    if (gameState.board.p2?.[fruit]?.state) used.add(gameState.board.p2[fruit].state);
+    if (fruit === 'sandia' && gameState.sandiaCard?.state) {
+      used.add(gameState.sandiaCard.state);
+    }
+    return used;
+  }
+
+  function getAvailableStatesForFruit(fruit) {
+    const used = getOccupiedStatesForFruit(fruit);
+    return STATES.filter(st => !used.has(st));
+  }
+
+  function getWinningPathFruitsForState(stateObj, owner) {
+    const occupied = stateObj?.board?.[owner] || {};
+    let bestPath = [];
+    function dfs(currentFruit, visited) {
+      if (!occupied[currentFruit]) return;
+      const nextNodes = PATH_GRAPH[currentFruit] || [];
+      if (nextNodes.includes('sandia') && visited.length > bestPath.length) {
+        bestPath = [...visited];
+      }
+      for (const next of nextNodes) {
+        if (next !== 'sandia' && occupied[next] && !visited.includes(next)) {
+          dfs(next, [...visited, next]);
+        }
+      }
+    }
+    for (const startFruit of ROW_1_BASE) {
+      if (occupied[startFruit]) dfs(startFruit, [startFruit]);
+    }
+    return bestPath;
+  }
+
+  function hasPathToSandiaForState(stateObj, owner) {
+    return getWinningPathFruitsForState(stateObj, owner).length >= 4;
+  }
+
+  function getWinningPathFruits(owner) {
+    return getWinningPathFruitsForState(gameState, owner);
+  }
+
+  function hasPathToSandia(owner) {
+    return hasPathToSandiaForState(gameState, owner);
+  }
+
+  function resolveCombat(attackerState, defenderState) {
+    if (attackerState === defenderState) return 'tie';
+    if (
+      (attackerState === 'podrida' && defenderState === 'madura') ||
+      (attackerState === 'madura' && defenderState === 'verde') ||
+      (attackerState === 'verde' && defenderState === 'podrida')
+    ) return 'win';
+    return 'lose';
+  }
+
+  function getEnemyRole() {
+    return myRole === 'p1' ? 'p2' : 'p1';
+  }
+
+  function isMyTurn() {
+    return gameState && !gameState.winner && gameState.turn === myRole;
+  }
+
+  function handleSelectHand(idx) {
+    if (!canStillPlayInTurn()) return;
+    activeSemillaSlot = null;
+    activeSemillaFruit = null;
+    activeBatidoSlot = null;
+    selectedHandIndex = (selectedHandIndex === idx) ? null : idx;
+    renderAll();
+  }
+
+  function handleToggleAttack() {
+    if (!canStillPlayInTurn() || gameState.attackedThisTurn) return;
+    activeSemillaSlot = null;
+    activeSemillaFruit = null;
+    activeBatidoSlot = null;
+    attackMode = !attackMode;
+    renderAll();
+  }
+
+  async function handleActivatorClick(slotIdx) {
+    if (!canStillPlayInTurn()) return;
+    const myActs = gameState.activators[myRole];
+    const currentTrap = myActs[slotIdx];
+    const myHand = gameState.hands[myRole];
+    const selectedCard = selectedHandIndex !== null ? myHand[selectedHandIndex] : null;
+
+    if (!currentTrap && selectedCard && SPECIAL_TYPES.includes(selectedCard.fruit)) {
+      const next = structuredClone(gameState);
+      next.activators[myRole][slotIdx] = { type: selectedCard.fruit };
+      next.hands[myRole].splice(selectedHandIndex, 1);
+      next.lastLog = `${myRole === 'p1' ? 'Jugador 1' : 'Jugador 2'} colocó un activador oculto.`;
+      selectedHandIndex = null;
+      await saveGameState(next);
+      return;
+    }
+
+    if (!currentTrap) return;
+    const enemyRole = getEnemyRole();
+    const actorName = myRole === 'p1' ? 'Jugador 1' : 'Jugador 2';
+
+    if (currentTrap.type === 'gusano') {
+      if (gameState.sandiaOwner !== enemyRole) {
+        alert('El rival aún no ha colocado la Sandía en la meta. El Gusano espera a que la ponga.');
+        return;
+      }
+      const next = structuredClone(gameState);
+      next.sandiaOwner = null;
+      next.sandiaCard = null;
+      next.activators[myRole][slotIdx] = null;
+      next.lastLog = `🐛 ¡${actorName} ACTIVÓ EL GUSANO! Se comió la Sandía del rival y frenó su victoria.`;
+      await saveGameState(next);
+      return;
+    }
+
+    if (currentTrap.type === 'semilla') {
+      activeBatidoSlot = null;
+      activeSemillaFruit = null;
+      activeSemillaSlot = (activeSemillaSlot === slotIdx) ? null : slotIdx;
+      renderAll();
+      return;
+    }
+
+    if (currentTrap.type === 'batido') {
+      activeSemillaSlot = null;
+      activeSemillaFruit = null;
+      activeBatidoSlot = (activeBatidoSlot === slotIdx) ? null : slotIdx;
+      renderAll();
+    }
+  }
+
+  async function executeSemillaFinal(fruitChoice, stateChoice) {
+    if (!canStillPlayInTurn() || activeSemillaSlot === null) return;
+    const availableStates = getAvailableStatesForFruit(fruitChoice);
+    if (!availableStates.includes(stateChoice)) return;
+
+    const next = structuredClone(gameState);
+    const actorName = myRole === 'p1' ? 'Jugador 1' : 'Jugador 2';
+    next.activators[myRole][activeSemillaSlot] = null;
+
+    if (fruitChoice === 'sandia') {
+      const enemyHasGusano = next.activators[getEnemyRole()].some(a => a && a.type === 'gusano');
+      next.sandiaOwner = myRole;
+      next.sandiaCard = { fruit: 'sandia', state: stateChoice };
+      if (!enemyHasGusano) {
+        next.winner = myRole;
+        next.lastLog = `🌱🏆 ¡${actorName} activó SEMILLA, brotó una SANDÍA (${stateChoice.toUpperCase()}) y GANÓ LA PARTIDA!`;
+      } else {
+        next.lastLog = `🌱🍉 ¡${actorName} germinó una SANDÍA (${stateChoice.toUpperCase()}) con su Semilla! (Si el rival no usa Gusano en su turno, gana).`;
+      }
+    } else {
+      next.board[myRole][fruitChoice] = { state: stateChoice, mode: 'avance' };
+      next.lastFx = {
+        id: `${Date.now()}-${Math.random()}`,
+        type: 'summon',
+        owner: myRole,
+        fruit: fruitChoice
+      };
+      next.lastLog = `🌱 ¡${actorName} invocó ${fruitChoice.toUpperCase()} (${stateChoice}) con su Semilla!`;
+    }
+
+    activeSemillaSlot = null;
+    activeSemillaFruit = null;
+    await saveGameState(next);
+  }
+
+  async function executeBatidoLane(laneIndex) {
+    if (!canStillPlayInTurn() || activeBatidoSlot === null) return;
+    const lane = VERTICAL_LANES[laneIndex];
+    if (!lane) return;
+
+    const enemyRole = getEnemyRole();
+    const actorName = myRole === 'p1' ? 'Jugador 1' : 'Jugador 2';
+
+    const next = structuredClone(gameState);
+    let removedCount = 0;
+    for (const f of lane.fruits) {
+      if (next.board[enemyRole][f]) {
+        delete next.board[enemyRole][f];
+        removedCount++;
+      }
+    }
+    next.activators[myRole][activeBatidoSlot] = null;
+    next.lastLog = `🥤 ¡${actorName} activó BATIDO vertical y licuó ${removedCount} fruta(s) en ${lane.label} del rival!`;
+    activeBatidoSlot = null;
+    await saveGameState(next);
+  }
+
+  async function handleSlotClick(slotOwner, fruit) {
+    if (!canStillPlayInTurn()) return;
+    const enemyRole = getEnemyRole();
+    const myHand = [...gameState.hands[myRole]];
+
+    if (attackMode) {
+      const targetEnemy = (slotOwner === enemyRole) || (slotOwner === myRole && gameState.board[myRole][fruit] && gameState.board[enemyRole][fruit]);
+      if (!targetEnemy) return;
+      if (gameState.usedFruitAttacks[myRole][fruit]) return;
+      const enemyCard = gameState.board[enemyRole][fruit];
+      if (!enemyCard) return;
+
+      let attackerState = null;
+      let fromHand = false;
+
+      if (selectedHandIndex !== null && myHand[selectedHandIndex]?.fruit === fruit) {
+        attackerState = myHand[selectedHandIndex].state;
+        fromHand = true;
+      } else if (gameState.board[myRole][fruit]) {
+        attackerState = gameState.board[myRole][fruit].state;
+      } else {
+        return;
+      }
+
+      const next = structuredClone(gameState);
+      next.usedFruitAttacks[myRole][fruit] = true;
+      next.attackedThisTurn = true;
+
+      if (fromHand) {
+        next.hands[myRole].splice(selectedHandIndex, 1);
+      }
+
+      const result = resolveCombat(attackerState, enemyCard.state);
+      const actorName = myRole === 'p1' ? 'Jugador 1' : 'Jugador 2';
+
+      if (result === 'win') {
+        delete next.board[enemyRole][fruit];
+        next.board[myRole][fruit] = { state: attackerState, mode: 'avance' };
+        next.lastLog = `⚡ ¡${actorName} se teletransportó con ${fruit.toUpperCase()} (${attackerState}) y eliminó la del rival!`;
+      } else if (result === 'lose') {
+        if (!fromHand) delete next.board[myRole][fruit];
+        next.lastLog = `⚡ ${actorName} atacó con ${fruit.toUpperCase()} (${attackerState}) pero perdió contra ${enemyCard.state}.`;
+      } else {
+        delete next.board[enemyRole][fruit];
+        if (!fromHand) next.board[myRole][fruit] = { state: attackerState, mode: 'avance' };
+        next.lastLog = `⚡ ¡Empate en ${fruit.toUpperCase()}! La carta rival cayó.`;
+      }
+
+      next.lastFx = {
+        id: `${Date.now()}-${Math.random()}`,
+        type: 'teleport_attack',
+        attackerRole: myRole,
+        defenderRole: enemyRole,
+        fruit,
+        attackerState
+      };
+
+      selectedHandIndex = null;
+      attackMode = false;
+
+      playTeleportAttackVisual(myRole, enemyRole, fruit, attackerState, async () => {
+        await saveGameState(next);
+      });
+      return;
+    }
+
+    if (selectedHandIndex !== null && slotOwner === myRole) {
+      const card = myHand[selectedHandIndex];
+      if (!card || card.fruit !== fruit) return;
+      if (!canPlaceFruitOnBoard(myRole, fruit)) return;
+
+      const next = structuredClone(gameState);
+      next.board[myRole][fruit] = { state: card.state, mode: 'avance' };
+      next.hands[myRole].splice(selectedHandIndex, 1);
+      next.lastFx = {
+        id: `${Date.now()}-${Math.random()}`,
+        type: 'summon',
+        owner: myRole,
+        fruit
+      };
+      next.lastLog = `✨ ¡${myRole === 'p1' ? 'Jugador 1' : 'Jugador 2'} invocó ${fruit.toUpperCase()} (${card.state})!`;
+      selectedHandIndex = null;
+      await saveGameState(next);
+    }
+  }
+
+  async function handlePlaceSandia() {
+    if (!canStillPlayInTurn() || selectedHandIndex === null) return;
+    const card = gameState.hands[myRole][selectedHandIndex];
+    if (!card || card.fruit !== 'sandia') return;
+    if (!hasPathToSandia(myRole)) return;
+
+    const enemyRole = getEnemyRole();
+    const enemyHasGusano = gameState.activators[enemyRole].some(a => a && a.type === 'gusano');
+    const actorName = myRole === 'p1' ? 'Jugador 1' : 'Jugador 2';
+
+    const next = structuredClone(gameState);
+    next.hands[myRole].splice(selectedHandIndex, 1);
+    next.sandiaOwner = myRole;
+    next.sandiaCard = card;
+
+    if (!enemyHasGusano) {
+      next.winner = myRole;
+      next.lastLog = `🏆 ¡${actorName} INVOCÓ LA SANDÍA (${card.state.toUpperCase()}) Y GANÓ LA PARTIDA! 🏆`;
+    } else {
+      next.lastLog = `🍉 ¡${actorName} colocó la SANDÍA (${card.state.toUpperCase()})! Si el rival no usa Gusano en su turno, ¡gana!`;
+    }
+
+    selectedHandIndex = null;
+    await saveGameState(next);
+  }
+
+  async function handleEndTurn(byTimeout = false) {
+    if (!isMyTurn()) return;
+    const nextRole = getEnemyRole();
+    const next = structuredClone(gameState);
+
+    if (next.sandiaOwner === nextRole) {
+      next.winner = nextRole;
+      next.lastLog = `🏆 ¡${nextRole === 'p1' ? 'JUGADOR 1' : 'JUGADOR 2'} SOSTUVO LA SANDÍA Y GANÓ LA PARTIDA! 🏆`;
+      await saveGameState(next);
+      return;
+    }
+
+    let drewNote = ' (mazo vacío)';
+    if (next.deck.length > 0) {
+      const drawn = next.deck.pop();
+      next.hands[nextRole].push(drawn);
+      drewNote = ' (+1 carta automática)';
+    }
+
+    const prefix = byTimeout ? '⏱ Tiempo agotado. ' : '';
+    next.turn = nextRole;
+    next.turnStartedAt = Date.now();
+    next.attackedThisTurn = false;
+    next.lastLog = `${prefix}Turno de ${next.turn === 'p1' ? 'Jugador 1' : 'Jugador 2'}${drewNote}.`;
+    selectedHandIndex = null;
+    attackMode = false;
+    activeSemillaSlot = null;
+    activeSemillaFruit = null;
+    activeBatidoSlot = null;
+    await saveGameState(next);
+  }
+
+  function renderActivators(containerId, owner) {
+    const col = document.getElementById(containerId);
+    col.innerHTML = `<div class="act-header">Trampas</div>`;
+    const list = gameState.activators[owner] || [null, null, null];
+    const myHand = gameState.hands[myRole] || [];
+    const selectedCard = selectedHandIndex !== null ? myHand[selectedHandIndex] : null;
+
+    list.forEach((item, idx) => {
+      const slot = document.createElement('div');
+      slot.className = 'act-slot';
+
+      if (owner === myRole) {
+        if (!item) {
+          slot.textContent = '+ Vacío';
+          if (canStillPlayInTurn() && selectedCard && SPECIAL_TYPES.includes(selectedCard.fruit)) {
+            slot.classList.add('highlight');
+          }
+        } else {
+          slot.classList.add('filled-own');
+          const icon = item.type === 'gusano' ? '🐛' : item.type === 'semilla' ? '🌱' : '🥤';
+          slot.innerHTML = `<div>${icon}</div><div>${item.type.toUpperCase()}</div>`;
+        }
+        slot.onclick = () => handleActivatorClick(idx);
+      } else {
+        if (!item) {
+          slot.textContent = 'Vacío';
+        } else {
+          slot.classList.add('filled-enemy');
+          slot.innerHTML = `<div>❓</div><div>OCULTA</div>`;
+        }
+      }
+
+      col.appendChild(slot);
+    });
+  }
+
+  function renderEffectModal() {
+    const modal = document.getElementById('effect-modal');
+    const title = document.getElementById('effect-title');
+    const opts = document.getElementById('effect-options');
+    opts.innerHTML = '';
+
+    if (!canStillPlayInTurn() || (activeSemillaSlot === null && activeBatidoSlot === null)) {
+      modal.classList.remove('open');
+      return;
+    }
+
+    modal.classList.add('open');
+
+    if (activeSemillaSlot !== null) {
+      if (!activeSemillaFruit) {
+        title.textContent = '🌱 SEMILLA ACTIVADA: Elige la fruta que te falta (solo estados libres):';
+        const candidateFruits = FRUITS.filter(f =>
+          !gameState.board[myRole][f] &&
+          canPlaceFruitOnBoard(myRole, f) &&
+          getAvailableStatesForFruit(f).length > 0
+        );
+        if (hasPathToSandia(myRole) && gameState.sandiaOwner !== myRole && getAvailableStatesForFruit('sandia').length > 0) {
+          candidateFruits.push('sandia');
+        }
+
+        if (candidateFruits.length === 0) {
+          title.textContent = '🌱 No hay frutas disponibles con estados libres para germinar ahora.';
+        } else {
+          candidateFruits.forEach(f => {
+            const freeStates = getAvailableStatesForFruit(f);
+            const b = document.createElement('button');
+            b.className = 'btn btn-draw';
+            b.textContent = f === 'sandia'
+              ? `🍉 SANDÍA (${freeStates.join(', ')})`
+              : `${f.toUpperCase()} (${freeStates.join(', ')})`;
+            b.onclick = () => {
+              activeSemillaFruit = f;
+              renderAll();
+            };
+            opts.appendChild(b);
+          });
+        }
+      } else {
+        const freeStates = getAvailableStatesForFruit(activeSemillaFruit);
+        title.textContent = `🌱 ${activeSemillaFruit.toUpperCase()}: Elige el estado libre que no esté ocupado:`;
+        freeStates.forEach(st => {
+          const b = document.createElement('button');
+          b.className = 'btn btn-draw';
+          b.textContent = st.toUpperCase();
+          b.onclick = () => executeSemillaFinal(activeSemillaFruit, st);
+          opts.appendChild(b);
+        });
+
+        const backBtn = document.createElement('button');
+        backBtn.className = 'btn btn-role';
+        backBtn.textContent = 'Cambiar fruta';
+        backBtn.onclick = () => { activeSemillaFruit = null; renderAll(); };
+        opts.appendChild(backBtn);
+      }
+
+      const cancel = document.createElement('button');
+      cancel.className = 'btn btn-role';
+      cancel.textContent = 'Cancelar';
+      cancel.onclick = () => { activeSemillaSlot = null; activeSemillaFruit = null; renderAll(); };
+      opts.appendChild(cancel);
+      return;
+    }
+
+    if (activeBatidoSlot !== null) {
+      title.textContent = '🥤 BATIDO VERTICAL ACTIVADO: Elige qué línea vertical del rival quieres licuar:';
+      VERTICAL_LANES.forEach((lane, idx) => {
+        const b = document.createElement('button');
+        b.className = 'btn';
+        b.textContent = lane.label;
+        b.onclick = () => executeBatidoLane(idx);
+        opts.appendChild(b);
+      });
+
+      const cancel = document.createElement('button');
+      cancel.className = 'btn btn-role';
+      cancel.textContent = 'Cancelar';
+      cancel.onclick = () => { activeBatidoSlot = null; renderAll(); };
+      opts.appendChild(cancel);
+    }
+  }
+
+  function renderFieldRows(containerId, owner, inverted) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    const rows = inverted
+      ? [ROW_1_BASE, ROW_2, ROW_3, ROW_4]
+      : [ROW_4, ROW_3, ROW_2, ROW_1_BASE];
+
+    const activePath = getWinningPathFruits(owner);
+    const myHand = gameState.hands[myRole] || [];
+    const selectedCard = selectedHandIndex !== null ? myHand[selectedHandIndex] : null;
+    const enemyRole = getEnemyRole();
+
+    rows.forEach(rowFruits => {
+      const rowDiv = document.createElement('div');
+      rowDiv.className = 'row';
+
+      rowFruits.forEach(fruit => {
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+        slot.dataset.fruit = fruit;
+        if (activePath.includes(fruit)) slot.classList.add('path-active');
+        if (pendingHitKey === `${owner}:${fruit}`) slot.classList.add('hit-flash');
+
+        if (canStillPlayInTurn()) {
+          if (selectedCard && owner === myRole && selectedCard.fruit === fruit && canPlaceFruitOnBoard(myRole, fruit)) {
+            slot.classList.add('highlight');
+          }
+          if (attackMode && owner === enemyRole && gameState.board[enemyRole][fruit] && !gameState.usedFruitAttacks[myRole][fruit]) {
+            const hasAttacker = (selectedCard?.fruit === fruit) || Boolean(gameState.board[myRole][fruit]);
+            if (hasAttacker) slot.classList.add('targetable');
+          }
+        }
+
+        slot.onclick = () => handleSlotClick(owner, fruit);
+
+        const content = document.createElement('div');
+        content.className = 'slot-content';
+        content.innerHTML = `<div class="slot-title">${fruit.toUpperCase()}</div>`;
+
+        const placed = gameState.board[owner][fruit];
+        if (placed) {
+          const cardEl = document.createElement('div');
+          const shouldAnimateSummon = pendingSummonKey === `${owner}:${fruit}`;
+          cardEl.className = `board-card state-${placed.state} ${shouldAnimateSummon ? 'invoked-anim' : ''}`;
+          cardEl.style.backgroundImage = `url('${getCardImagePath(fruit, placed.state, placed.mode)}')`;
+          cardEl.innerHTML = `<span class="card-tag">${fruit}</span><span class="card-tag">${placed.state}</span>`;
+          content.appendChild(cardEl);
+        }
+
+        slot.appendChild(content);
+        rowDiv.appendChild(slot);
+      });
+
+      container.appendChild(rowDiv);
+    });
+  }
+
+  function renderAll() {
+    if (!gameState) return;
+    const enemyRole = getEnemyRole();
+    const myHand = gameState.hands[myRole] || [];
+    const enemyHand = gameState.hands[enemyRole] || [];
+    const canPlayNow = canStillPlayInTurn();
+
+    document.getElementById('role-p1-btn').classList.toggle('active', myRole === 'p1');
+    document.getElementById('role-p2-btn').classList.toggle('active', myRole === 'p2');
+
+    document.getElementById('deck-counter').textContent = `Mazo: ${gameState.deck.length}`;
+    document.getElementById('log').textContent = gameState.lastLog;
+    renderTimerBadge();
+
+    const enemyFieldCount = countFieldFruits(gameState, enemyRole);
+    const myFieldCount = countFieldFruits(gameState, myRole);
+
+    if (gameState.winner) {
+      if (gameState.winner === 'draw') {
+        document.getElementById('status-bar').textContent = '🤝 ¡EMPATE!';
+      } else {
+        document.getElementById('status-bar').textContent = gameState.winner === myRole ? '🏆 ¡GANASTE!' : '💀 GANÓ TU RIVAL';
+      }
+    } else if (isMyTurn()) {
+      document.getElementById('status-bar').textContent = canPlayNow
+        ? `TU TURNO (${myRole === 'p1' ? 'J1' : 'J2'})`
+        : '⏱ Tiempo agotado: pasando turno...';
+    } else {
+      document.getElementById('status-bar').textContent = `Turno rival (${gameState.turn === 'p1' ? 'J1' : 'J2'})`;
+    }
+
+    document.getElementById('top-field-title').textContent = `RIVAL (${enemyRole === 'p1' ? 'J1' : 'J2'})`;
+    document.getElementById('bottom-field-title').textContent = `TU CAMPO (${myRole === 'p1' ? 'J1' : 'J2'})`;
+    document.getElementById('top-count').textContent = `Campo: ${enemyFieldCount}/15 • Mano: ${enemyHand.length}`;
+    document.getElementById('bottom-count').textContent = `Campo: ${myFieldCount}/15 • Mano: ${myHand.length}`;
+
+    const myPath = getWinningPathFruits(myRole);
+    const canWin = myPath.length >= 4;
+    const selectedCard = selectedHandIndex !== null ? myHand[selectedHandIndex] : null;
+    const sandiaSlot = document.getElementById('sandia-slot');
+    sandiaSlot.classList.toggle('highlight', !!(canPlayNow && selectedCard?.fruit === 'sandia' && canWin));
+    sandiaSlot.classList.toggle('occupied-sandia', Boolean(gameState.sandiaOwner && !gameState.winner));
+
+    if (gameState.winner) {
+      if (gameState.winner === 'draw') {
+        document.getElementById('sandia-status').textContent = `🤝 Empate (${myFieldCount} vs ${enemyFieldCount} frutas)`;
+      } else {
+        const winStateText = gameState.sandiaCard?.state ? ` (${gameState.sandiaCard.state.toUpperCase()})` : '';
+        const winnerLabel = gameState.winner === 'p1' ? 'Jugador 1' : 'Jugador 2';
+        document.getElementById('sandia-status').textContent = `🏆 Ganador: ${winnerLabel}${winStateText}`;
+      }
+    } else if (gameState.sandiaOwner) {
+      const sState = gameState.sandiaCard?.state ? gameState.sandiaCard.state.toUpperCase() : '';
+      document.getElementById('sandia-status').textContent = `⚠️ Sandía ${sState} (${gameState.sandiaOwner === 'p1' ? 'J1' : 'J2'})`;
+    } else {
+      document.getElementById('sandia-status').textContent = canWin
+        ? '✅ ¡Camino listo para Sandía!'
+        : `Tu camino conectado: ${myPath.length}/4 escalones`;
+    }
+
+    document.getElementById('attack-btn').disabled = !canPlayNow || gameState.attackedThisTurn;
+    document.getElementById('attack-btn').textContent = attackMode ? 'Cancelar' : `Ataque (${gameState.attackedThisTurn ? '1' : '0'}/1)`;
+    document.getElementById('end-turn-btn').disabled = !isMyTurn();
+
+    renderFieldRows('top-field', enemyRole, true);
+    renderFieldRows('bottom-field', myRole, false);
+    renderActivators('top-activators', enemyRole);
+    renderActivators('bottom-activators', myRole);
+    renderEffectModal();
+
+    const handDiv = document.getElementById('hand');
+    handDiv.innerHTML = '';
+    myHand.forEach((card, idx) => {
+      const el = document.createElement('div');
+      const isSpecial = SPECIAL_TYPES.includes(card.fruit);
+      el.className = `hand-card state-${card.state} ${idx === selectedHandIndex ? 'selected' : ''}`;
+      el.style.backgroundImage = `url('${getCardImagePath(card.fruit, card.state, 'avance')}')`;
+      const subLabel = isSpecial ? 'ACTIVADOR' : card.state;
+      el.innerHTML = `<span class="card-tag">${card.fruit}</span><span class="card-tag">${subLabel}</span>`;
+      el.onclick = () => handleSelectHand(idx);
+      handDiv.appendChild(el);
+    });
+  }
+
+  document.getElementById('join-room-btn').onclick = connectToRoom;
+  document.getElementById('role-p1-btn').onclick = () => { myRole = 'p1'; selectedHandIndex = null; attackMode = false; activeSemillaSlot = null; activeSemillaFruit = null; activeBatidoSlot = null; renderAll(); };
+  document.getElementById('role-p2-btn').onclick = () => { myRole = 'p2'; selectedHandIndex = null; attackMode = false; activeSemillaSlot = null; activeSemillaFruit = null; activeBatidoSlot = null; renderAll(); };
+  document.getElementById('reset-game-btn').onclick = async () => {
+    const fresh = createInitialGameState();
+    await saveGameState(fresh);
+  };
+  document.getElementById('attack-btn').onclick = handleToggleAttack;
+  document.getElementById('end-turn-btn').onclick = () => handleEndTurn(false);
+  document.getElementById('sandia-slot').onclick = handlePlaceSandia;
+
+  connectToRoom();
+</script>
+</body>
+</html>
