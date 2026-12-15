@@ -54,7 +54,7 @@
 
   header h1 {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 1rem;
     letter-spacing: 1px;
     color: #facc15;
   }
@@ -62,28 +62,31 @@
   .hud-right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
-  #timer-badge {
+  #timer-badge, #deck-counter, #sync-badge {
     background: #18181b;
-    border: 1.5px solid #facc15;
-    color: #fde047;
-    padding: 3px 9px;
+    padding: 3px 8px;
     border-radius: 999px;
-    font-size: 0.82rem;
+    font-size: 0.76rem;
     font-weight: 800;
   }
 
+  #timer-badge {
+    border: 1.5px solid #facc15;
+    color: #fde047;
+  }
+
   #deck-counter {
-    background: #18181b;
     border: 1.5px solid rgba(74, 222, 128, 0.55);
     color: #86efac;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 800;
+  }
+
+  #sync-badge {
+    border: 1.5px solid rgba(56, 189, 248, 0.55);
+    color: #7dd3fc;
   }
 
   #timer-badge.urgent {
@@ -109,7 +112,7 @@
     border: 1px solid #3f3f46;
     gap: 6px;
     flex-wrap: wrap;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
   }
 
   .role-controls {
@@ -125,7 +128,7 @@
     border: 1px solid #52525b;
     border-radius: 6px;
     padding: 5px 8px;
-    width: 108px;
+    width: 112px;
     font-size: 0.8rem;
   }
 
@@ -149,7 +152,7 @@
   .btn-role.active { background: #eab308; color: #18181b; border-color: #fef08a; }
 
   #status-bar {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: #a7f3d0;
   }
@@ -164,8 +167,8 @@
     color: #e4e4e7;
     border: 3px solid #5c6573;
     border-radius: 20px;
-    padding: 14px 16px 18px;
-    transform: perspective(1050px) rotateX(8deg);
+    padding: 12px 12px 16px;
+    transform: perspective(1050px) rotateX(6deg);
     transform-style: preserve-3d;
     box-shadow:
       0 3px 0 #262b33,
@@ -193,7 +196,7 @@
     position: absolute;
     top: 9%;
     bottom: 9%;
-    width: 9px;
+    width: 8px;
     background: linear-gradient(90deg, #171514 0%, #44372f 48%, #1d1917 100%);
     border: 1px solid #0c0b0b;
     border-radius: 6px;
@@ -236,7 +239,7 @@
   .field-label {
     position: relative;
     z-index: 5;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 800;
     letter-spacing: 0.6px;
     text-transform: uppercase;
@@ -246,23 +249,32 @@
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
-    padding: 2px 8px;
+    padding: 2px 6px;
   }
 
   .arena-split {
     position: relative;
     z-index: 5;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 6px 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    padding: 7px 6px;
     border-radius: 12px;
-    background: rgba(11, 14, 18, 0.56);
+    background: rgba(11, 14, 18, 0.58);
     border: 1px solid rgba(255, 255, 255, 0.06);
     box-shadow:
       0 3px 0 rgba(0, 0, 0, 0.45),
       inset 0 2px 9px rgba(0, 0, 0, 0.72);
+  }
+
+  @media (min-width: 720px) {
+    .arena-split {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+    }
   }
 
   .player-field {
@@ -274,56 +286,77 @@
 
   .activators-col {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    gap: 5px;
-    background: rgba(15, 18, 23, 0.82);
-    border: 1.5px solid #3f4652;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(15, 18, 23, 0.88);
+    border: 1.5px solid #4b5563;
     border-radius: 10px;
-    padding: 5px;
-    min-width: 68px;
+    padding: 5px 8px;
     box-shadow: 0 3px 0 #0b0d10, inset 0 2px 6px rgba(0, 0, 0, 0.75);
   }
 
+  @media (min-width: 720px) {
+    .activators-col {
+      flex-direction: column;
+      min-width: 82px;
+      padding: 6px;
+    }
+  }
+
   .act-header {
-    font-size: 0.56rem;
+    font-size: 0.58rem;
     font-weight: 900;
-    color: #e4e4e7;
+    color: #fde047;
     text-transform: uppercase;
     text-align: center;
+    letter-spacing: 0.4px;
+  }
+
+  .act-slots-wrap {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  @media (min-width: 720px) {
+    .act-slots-wrap {
+      flex-direction: column;
+    }
   }
 
   .act-slot {
     position: relative;
-    width: 56px;
-    height: 64px;
+    width: 54px;
+    height: 62px;
     border-radius: 7px;
-    border: 1.5px dashed #6b7280;
-    background: rgba(24, 27, 32, 0.9);
+    border: 1.5px dashed #9ca3af;
+    background: rgba(24, 27, 32, 0.94);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 0.56rem;
+    font-size: 0.55rem;
     font-weight: 800;
     text-align: center;
-    padding: 0;
-    color: #d1d5db;
+    padding: 2px;
+    color: #e5e7eb;
     overflow: hidden;
     box-shadow: 0 3px 0 #0b0c0e, inset 0 1px 4px rgba(0, 0, 0, 0.8);
     transition: transform 0.15s ease, box-shadow 0.2s ease;
   }
 
-  @media (min-width: 640px) {
-    .act-slot { width: 68px; height: 78px; font-size: 0.62rem; }
+  @media (min-width: 720px) {
+    .act-slot { width: 66px; height: 76px; font-size: 0.6rem; }
   }
 
   .act-slot.highlight {
-    background: rgba(250, 204, 21, 0.22);
+    background: rgba(250, 204, 21, 0.24);
     color: #fef08a;
     border: 2px solid #facc15;
-    box-shadow: 0 0 12px rgba(234, 179, 8, 0.8);
+    box-shadow: 0 0 12px rgba(234, 179, 8, 0.85);
   }
 
   .act-slot.filled-own {
@@ -336,21 +369,21 @@
   .act-slot.filled-enemy {
     background: #27272a;
     color: #f4f4f5;
-    border: 2px solid #71717a;
+    border: 2px solid #a1a1aa;
     cursor: default;
   }
 
   .row {
     display: flex;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     flex-wrap: nowrap;
   }
 
   .slot {
     position: relative;
-    width: 52px;
-    height: 70px;
+    width: 48px;
+    height: 66px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -412,13 +445,13 @@
   }
 
   .slot-title {
-    font-size: 0.48rem;
+    font-size: 0.45rem;
     font-weight: 800;
     letter-spacing: 0.02em;
     color: #f3f4f6;
     background: rgba(11, 13, 16, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 1px 4px;
+    padding: 1px 3px;
     border-radius: 3px;
     line-height: 1.1;
   }
@@ -433,7 +466,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 7px 0;
+    margin: 6px 0;
     padding: 2px 0;
   }
   .center-divider::before {
@@ -451,8 +484,8 @@
   .sandia-card-slot {
     position: relative;
     z-index: 2;
-    width: 60px;
-    height: 78px;
+    width: 58px;
+    height: 76px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -479,8 +512,8 @@
   }
 
   .sandia-card-slot .board-card {
-    width: 52px;
-    height: 60px;
+    width: 50px;
+    height: 58px;
   }
 
   @media (min-width: 640px) {
@@ -503,8 +536,8 @@
 
   .board-card {
     position: relative;
-    width: 46px;
-    height: 54px;
+    width: 42px;
+    height: 50px;
     border-radius: 6px;
     border: 1.5px solid rgba(255, 255, 255, 0.72);
     display: flex;
@@ -794,6 +827,7 @@
   <h1>ROT – 1v1 EN VIVO</h1>
   <div id="status-bar">Conectando sala...</div>
   <div class="hud-right">
+    <div id="sync-badge">Sync: --</div>
     <div id="timer-badge">⏱ 20s</div>
     <div id="deck-counter">Mazo: 0</div>
   </div>
@@ -853,7 +887,7 @@
 <div id="controls-panel">
   <div class="actions-row">
     <div style="font-size:0.72rem; color:#d4d4d8;">
-      20s/turno • Invocación y teletransporte de ataque • Más frutas en campo gana si se agota
+      20s/turno • 3 casillas de Trampas por jugador • Más frutas en campo gana si se agota
     </div>
     <div style="display:flex; gap:5px; flex-wrap:wrap;">
       <button class="btn btn-secondary" id="attack-btn">Ataque (0/1)</button>
@@ -965,6 +999,7 @@
   let pendingSummonKey = null;
   let pendingHitKey = null;
   let bannerTimeout = null;
+  let lastSeenGameId = null;
 
   const labCanvas = document.getElementById('lab-canvas');
   const labCtx = labCanvas ? labCanvas.getContext('2d') : null;
@@ -1177,6 +1212,7 @@
           p1Hand.push(deck.pop());
         }
         return {
+          gameId: `match-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           deck,
           hands: { p1: p1Hand, p2: p2Hand },
           board: { p1: {}, p2: {} },
@@ -1189,7 +1225,7 @@
           attackedThisTurn: false,
           winner: null,
           lastFx: null,
-          lastLog: 'Nueva partida 1v1 (20s/turno, robo automático al iniciar turno). Turno de Jugador 1.'
+          lastLog: 'Nueva partida 1v1 sincronizada. Turno de Jugador 1.'
         };
       }
     }
@@ -1200,6 +1236,7 @@
     const act1 = raw?.activators?.p1 || [null, null, null];
     const act2 = raw?.activators?.p2 || [null, null, null];
     return {
+      gameId: raw?.gameId || 'match-legacy',
       deck: raw?.deck || [],
       hands: {
         p1: raw?.hands?.p1 || [],
@@ -1507,8 +1544,17 @@
     await set(ref(db, `rooms/${roomId}`), evaluated);
   }
 
+  function clearLocalSelections() {
+    selectedHandIndex = null;
+    attackMode = false;
+    activeSemillaSlot = null;
+    activeSemillaFruit = null;
+    activeBatidoSlot = null;
+  }
+
   function connectToRoom() {
     roomId = (document.getElementById('room-input').value || 'sala-rot-1').trim();
+    document.getElementById('sync-badge').textContent = `Sala: ${roomId}`;
     if (unsubscribeRoom) unsubscribeRoom();
     const roomRef = ref(db, `rooms/${roomId}`);
     unsubscribeRoom = onValue(roomRef, async (snapshot) => {
@@ -1520,14 +1566,12 @@
       }
       const prevState = gameState;
       const nextNormalized = normalizeState(val);
+      const isNewMatch = lastSeenGameId && nextNormalized.gameId !== lastSeenGameId;
+      lastSeenGameId = nextNormalized.gameId;
       gameState = nextNormalized;
       autoAdvancingTurn = false;
-      if (gameState.turn !== myRole) {
-        selectedHandIndex = null;
-        attackMode = false;
-        activeSemillaSlot = null;
-        activeSemillaFruit = null;
-        activeBatidoSlot = null;
+      if (isNewMatch || gameState.turn !== myRole) {
+        clearLocalSelections();
       }
       syncTimerState();
       renderAll();
@@ -1561,11 +1605,7 @@
 
       if (remainingSeconds <= 0 && gameState.turn === myRole && !autoAdvancingTurn) {
         autoAdvancingTurn = true;
-        selectedHandIndex = null;
-        attackMode = false;
-        activeSemillaSlot = null;
-        activeSemillaFruit = null;
-        activeBatidoSlot = null;
+        clearLocalSelections();
         await handleEndTurn(true);
       }
     }, 250);
@@ -1684,7 +1724,7 @@
       const next = structuredClone(gameState);
       next.activators[myRole][slotIdx] = { type: selectedCard.fruit };
       next.hands[myRole].splice(selectedHandIndex, 1);
-      next.lastLog = `${myRole === 'p1' ? 'Jugador 1' : 'Jugador 2'} colocó un activador oculto.`;
+      next.lastLog = `${myRole === 'p1' ? 'Jugador 1' : 'Jugador 2'} colocó una carta especial/trampa en Trampa ${slotIdx + 1}.`;
       selectedHandIndex = null;
       await saveGameState(next);
       return;
@@ -1958,17 +1998,14 @@
     next.turnStartedAt = Date.now();
     next.attackedThisTurn = false;
     next.lastLog = `${prefix}Turno de ${next.turn === 'p1' ? 'Jugador 1' : 'Jugador 2'}${drewNote}.`;
-    selectedHandIndex = null;
-    attackMode = false;
-    activeSemillaSlot = null;
-    activeSemillaFruit = null;
-    activeBatidoSlot = null;
+    clearLocalSelections();
     await saveGameState(next);
   }
 
   function renderActivators(containerId, owner) {
     const col = document.getElementById(containerId);
-    col.innerHTML = `<div class="act-header">Trampas</div>`;
+    col.innerHTML = `<div class="act-header">Trampas</div><div class="act-slots-wrap" id="${containerId}-slots"></div>`;
+    const wrap = document.getElementById(`${containerId}-slots`);
     const list = gameState.activators[owner] || [null, null, null];
     const myHand = gameState.hands[myRole] || [];
     const selectedCard = selectedHandIndex !== null ? myHand[selectedHandIndex] : null;
@@ -1979,7 +2016,7 @@
 
       if (owner === myRole) {
         if (!item) {
-          slot.textContent = '+ Vacío';
+          slot.textContent = `TRAMPA ${idx + 1}`;
           if (canStillPlayInTurn() && selectedCard && SPECIAL_TYPES.includes(selectedCard.fruit)) {
             slot.classList.add('highlight');
           }
@@ -1991,14 +2028,14 @@
         slot.onclick = () => handleActivatorClick(idx);
       } else {
         if (!item) {
-          slot.textContent = 'Vacío';
+          slot.textContent = `TRAMPA ${idx + 1}`;
         } else {
           slot.classList.add('filled-enemy');
-          slot.innerHTML = `<div style="font-size:1rem;">?</div><div>OCULTA</div>`;
+          slot.innerHTML = `<div style="font-size:0.95rem;">?</div><div>OCULTA</div>`;
         }
       }
 
-      col.appendChild(slot);
+      wrap.appendChild(slot);
     });
   }
 
@@ -2180,6 +2217,8 @@
     document.getElementById('role-p1-btn').classList.toggle('active', myRole === 'p1');
     document.getElementById('role-p2-btn').classList.toggle('active', myRole === 'p2');
 
+    const shortId = (gameState.gameId || '').replace('match-', '').slice(-6);
+    document.getElementById('sync-badge').textContent = `${roomId} #${shortId}`;
     document.getElementById('deck-counter').textContent = `Mazo: ${gameState.deck.length}`;
     document.getElementById('log').textContent = gameState.lastLog;
     renderTimerBadge();
@@ -2235,10 +2274,14 @@
   }
 
   document.getElementById('join-room-btn').onclick = connectToRoom;
-  document.getElementById('role-p1-btn').onclick = () => { myRole = 'p1'; selectedHandIndex = null; attackMode = false; activeSemillaSlot = null; activeSemillaFruit = null; activeBatidoSlot = null; renderAll(); };
-  document.getElementById('role-p2-btn').onclick = () => { myRole = 'p2'; selectedHandIndex = null; attackMode = false; activeSemillaSlot = null; activeSemillaFruit = null; activeBatidoSlot = null; renderAll(); };
+  document.getElementById('role-p1-btn').onclick = () => { myRole = 'p1'; clearLocalSelections(); renderAll(); };
+  document.getElementById('role-p2-btn').onclick = () => { myRole = 'p2'; clearLocalSelections(); renderAll(); };
   document.getElementById('reset-game-btn').onclick = async () => {
+    clearLocalSelections();
     const fresh = createInitialGameState();
+    lastSeenGameId = fresh.gameId;
+    gameState = fresh;
+    renderAll();
     await saveGameState(fresh);
     playIntroCountdown();
   };
