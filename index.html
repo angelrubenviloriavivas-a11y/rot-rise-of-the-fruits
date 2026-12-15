@@ -433,9 +433,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    margin: 8px 0;
-    padding: 4px 0;
+    margin: 7px 0;
+    padding: 2px 0;
   }
   .center-divider::before {
     content: "";
@@ -449,26 +448,57 @@
     z-index: 0;
   }
 
-  .sandia-zone {
+  .sandia-card-slot {
     position: relative;
     z-index: 2;
-    border-radius: 10px;
-    padding: 6px 18px;
-    text-align: center;
-    background: linear-gradient(180deg, #192d22 0%, #0e1a13 100%);
-    border: 2px solid #22c55e;
-    box-shadow: 0 4px 0 #08120c, 0 0 15px rgba(34, 197, 94, 0.28);
+    width: 60px;
+    height: 78px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 2px;
     cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 9px;
+    background: linear-gradient(160deg, #243b2e 0%, #15241c 72%, #0d1712 100%);
+    border: 2px solid #22c55e;
+    box-shadow: 0 3px 0 #07140d, 0 0 14px rgba(34, 197, 94, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
   }
-  .sandia-zone.highlight {
-    background: #14532d;
-    border-color: #86efac;
-    box-shadow: 0 4px 0 #052e16, 0 0 18px #22c55e;
+
+  @media (min-width: 640px) {
+    .sandia-card-slot {
+      width: 84px;
+      height: 106px;
+    }
   }
-  .sandia-zone.occupied-sandia {
-    background: #1e293b;
+
+  .sandia-card-slot .slot-title {
+    color: #86efac;
+    border-color: rgba(74, 222, 128, 0.35);
+  }
+
+  .sandia-card-slot .board-card {
+    width: 52px;
+    height: 60px;
+  }
+
+  @media (min-width: 640px) {
+    .sandia-card-slot .board-card {
+      width: 74px;
+      height: 84px;
+    }
+  }
+
+  .sandia-card-slot.highlight {
+    background: rgba(250, 204, 21, 0.24);
+    border-color: #facc15;
+    box-shadow: 0 3px 0 #3b2d04, 0 0 18px rgba(250, 204, 21, 0.9);
+  }
+
+  .sandia-card-slot.occupied-sandia {
     border-color: #ef4444;
+    box-shadow: 0 3px 0 #3b0808, 0 0 16px rgba(239, 68, 68, 0.65);
   }
 
   .board-card {
@@ -802,9 +832,10 @@
   </div>
 
   <div class="center-divider">
-    <div class="sandia-zone" id="sandia-slot">
-      <strong style="color:#4ade80; font-size:0.78rem;">🍉 META: SANDÍA 🍉</strong>
-      <div id="sandia-status" style="font-size:0.66rem; color:#d1d5db;">Conecta 4 escalones hasta arriba</div>
+    <div class="sandia-card-slot" id="sandia-slot" data-fruit="sandia">
+      <div class="slot-content" id="sandia-slot-content">
+        <div class="slot-title">SANDÍA</div>
+      </div>
     </div>
   </div>
 
@@ -1198,6 +1229,7 @@
   }
 
   function getSlotElement(owner, fruit) {
+    if (fruit === 'sandia') return document.getElementById('sandia-slot');
     const containerId = owner === myRole ? 'bottom-field' : 'top-field';
     return document.querySelector(`#${containerId} [data-fruit="${fruit}"]`);
   }
@@ -1712,6 +1744,12 @@
       const enemyHasGusano = next.activators[getEnemyRole()].some(a => a && a.type === 'gusano');
       next.sandiaOwner = myRole;
       next.sandiaCard = { fruit: 'sandia', state: stateChoice };
+      next.lastFx = {
+        id: `${Date.now()}-${Math.random()}`,
+        type: 'summon',
+        owner: myRole,
+        fruit: 'sandia'
+      };
       if (!enemyHasGusano) {
         next.winner = myRole;
         next.lastLog = `🌱🏆 ¡${actorName} activó SEMILLA, brotó una SANDÍA (${stateChoice.toUpperCase()}) y GANÓ LA PARTIDA!`;
@@ -1878,6 +1916,12 @@
     next.hands[myRole].splice(selectedHandIndex, 1);
     next.sandiaOwner = myRole;
     next.sandiaCard = card;
+    next.lastFx = {
+      id: `${Date.now()}-${Math.random()}`,
+      type: 'summon',
+      owner: myRole,
+      fruit: 'sandia'
+    };
 
     if (!enemyHasGusano) {
       next.winner = myRole;
@@ -2100,6 +2144,32 @@
     });
   }
 
+  function renderSandiaCenterSlot(canPlayNow, selectedCard, canWin, myPath) {
+    const sandiaSlot = document.getElementById('sandia-slot');
+    const sandiaContent = document.getElementById('sandia-slot-content');
+    if (!sandiaSlot || !sandiaContent) return;
+
+    sandiaSlot.classList.toggle('highlight', !!(canPlayNow && selectedCard?.fruit === 'sandia' && canWin));
+    sandiaSlot.classList.toggle('occupied-sandia', Boolean(gameState.sandiaOwner && !gameState.winner));
+
+    const ownerTag = gameState.sandiaOwner
+      ? ` (${gameState.sandiaOwner === 'p1' ? 'J1' : 'J2'})`
+      : '';
+    sandiaSlot.title = gameState.sandiaOwner
+      ? `Sandía${ownerTag} - ${gameState.sandiaCard?.state?.toUpperCase() || ''}`
+      : (canWin ? '¡Camino listo! Coloca tu Sandía aquí' : `Camino conectado: ${myPath.length}/4 escalones`);
+
+    sandiaContent.innerHTML = `<div class="slot-title">SANDÍA${ownerTag}</div>`;
+
+    if (gameState.sandiaCard) {
+      const cardEl = document.createElement('div');
+      const shouldAnimateSummon = pendingSummonKey && pendingSummonKey.endsWith(':sandia');
+      cardEl.className = `board-card state-${gameState.sandiaCard.state} ${shouldAnimateSummon ? 'invoked-anim' : ''}`;
+      cardEl.style.backgroundImage = `url('${getCardImagePath('sandia', gameState.sandiaCard.state)}')`;
+      sandiaContent.appendChild(cardEl);
+    }
+  }
+
   function renderAll() {
     if (!gameState) return;
     const enemyRole = getEnemyRole();
@@ -2116,6 +2186,8 @@
 
     const enemyFieldCount = countFieldFruits(gameState, enemyRole);
     const myFieldCount = countFieldFruits(gameState, myRole);
+    const myPath = getWinningPathFruits(myRole);
+    const canWin = myPath.length >= 4;
 
     if (gameState.winner) {
       if (gameState.winner === 'draw') {
@@ -2124,8 +2196,9 @@
         document.getElementById('status-bar').textContent = gameState.winner === myRole ? '🏆 ¡GANASTE!' : '💀 GANÓ TU RIVAL';
       }
     } else if (isMyTurn()) {
+      const pathHint = canWin ? ' • ✅ Sandía lista' : ` • Camino ${myPath.length}/4`;
       document.getElementById('status-bar').textContent = canPlayNow
-        ? `TU TURNO (${myRole === 'p1' ? 'J1' : 'J2'})`
+        ? `TU TURNO (${myRole === 'p1' ? 'J1' : 'J2'})${pathHint}`
         : '⏱ Tiempo agotado: pasando turno...';
     } else {
       document.getElementById('status-bar').textContent = `Turno rival (${gameState.turn === 'p1' ? 'J1' : 'J2'})`;
@@ -2136,29 +2209,8 @@
     document.getElementById('top-count').textContent = `Campo: ${enemyFieldCount}/15 • Mano: ${enemyHand.length}`;
     document.getElementById('bottom-count').textContent = `Campo: ${myFieldCount}/15 • Mano: ${myHand.length}`;
 
-    const myPath = getWinningPathFruits(myRole);
-    const canWin = myPath.length >= 4;
     const selectedCard = selectedHandIndex !== null ? myHand[selectedHandIndex] : null;
-    const sandiaSlot = document.getElementById('sandia-slot');
-    sandiaSlot.classList.toggle('highlight', !!(canPlayNow && selectedCard?.fruit === 'sandia' && canWin));
-    sandiaSlot.classList.toggle('occupied-sandia', Boolean(gameState.sandiaOwner && !gameState.winner));
-
-    if (gameState.winner) {
-      if (gameState.winner === 'draw') {
-        document.getElementById('sandia-status').textContent = `🤝 Empate (${myFieldCount} vs ${enemyFieldCount} frutas)`;
-      } else {
-        const winStateText = gameState.sandiaCard?.state ? ` (${gameState.sandiaCard.state.toUpperCase()})` : '';
-        const winnerLabel = gameState.winner === 'p1' ? 'Jugador 1' : 'Jugador 2';
-        document.getElementById('sandia-status').textContent = `🏆 Ganador: ${winnerLabel}${winStateText}`;
-      }
-    } else if (gameState.sandiaOwner) {
-      const sState = gameState.sandiaCard?.state ? gameState.sandiaCard.state.toUpperCase() : '';
-      document.getElementById('sandia-status').textContent = `⚠️ Sandía ${sState} (${gameState.sandiaOwner === 'p1' ? 'J1' : 'J2'})`;
-    } else {
-      document.getElementById('sandia-status').textContent = canWin
-        ? '✅ ¡Camino listo para Sandía!'
-        : `Tu camino conectado: ${myPath.length}/4 escalones`;
-    }
+    renderSandiaCenterSlot(canPlayNow, selectedCard, canWin, myPath);
 
     document.getElementById('attack-btn').disabled = !canPlayNow || gameState.attackedThisTurn;
     document.getElementById('attack-btn').textContent = attackMode ? 'Cancelar' : `Ataque (${gameState.attackedThisTurn ? '1' : '0'}/1)`;
