@@ -267,6 +267,26 @@
     padding: 2px 6px;
   }
 
+  .shield-pill {
+    background: rgba(34, 197, 94, 0.2);
+    border: 1px solid #4ade80;
+    color: #bbf7d0;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.6rem;
+    font-weight: 800;
+  }
+
+  .cloud-pill {
+    background: rgba(148, 163, 184, 0.22);
+    border: 1px solid #cbd5e1;
+    color: #f8fafc;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.6rem;
+    font-weight: 800;
+  }
+
   .arena-split {
     position: relative;
     z-index: 5;
@@ -421,9 +441,9 @@
     box-shadow: 0 3px 0 #092413, 0 0 11px rgba(74, 222, 128, 0.6);
   }
 
-  .slot.blocked-by-rival {
+  .slot.duel-ready {
     border-color: #f97316;
-    box-shadow: 0 3px 0 #3a1806, 0 0 9px rgba(249, 115, 22, 0.45);
+    box-shadow: 0 3px 0 #3a1806, 0 0 11px rgba(249, 115, 22, 0.65);
   }
 
   .slot.highlight {
@@ -582,18 +602,34 @@
     .board-card { width: 68px; height: 76px; }
   }
 
+  .board-card.cloud-masked {
+    background: linear-gradient(135deg, #334155, #1e293b) !important;
+    border-color: #cbd5e1;
+  }
+
+  .board-card.cloud-masked::after {
+    content: "☁️?";
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #f8fafc;
+    background: rgba(15, 23, 42, 0.82);
+    padding: 2px 5px;
+    border-radius: 5px;
+    margin-bottom: 6px;
+  }
+
   .board-card.invoked-anim {
     animation: summonPop 0.52s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
   }
 
-  .board-card.state-verde:not(.invoked-anim) {
+  .board-card.state-verde:not(.invoked-anim):not(.cloud-masked) {
     animation: stateBounce 1.1s ease-in-out infinite;
   }
-  .board-card.state-madura:not(.invoked-anim) {
+  .board-card.state-madura:not(.invoked-anim):not(.cloud-masked) {
     animation: statePulse 2.1s ease-in-out infinite;
     box-shadow: 0 0 11px rgba(245, 158, 11, 0.6);
   }
-  .board-card.state-podrida:not(.invoked-anim) {
+  .board-card.state-podrida:not(.invoked-anim):not(.cloud-masked) {
     animation: stateJitter 0.42s linear infinite;
     box-shadow: 0 0 12px rgba(168, 85, 247, 0.7);
   }
@@ -924,7 +960,7 @@
 <div id="controls-panel">
   <div class="actions-row">
     <div style="font-size:0.72rem; color:#d4d4d8;">
-      20s/turno • 3 casillas TRAMPA / EFECTO • Si el rival bloquea tu prerrequisito en la hilera, ataca primero
+      20s/turno • 3 casillas TRAMPA / EFECTO • Avance libre y duelo directo si ambos tienen la fruta
     </div>
     <div style="display:flex; gap:5px; flex-wrap:wrap;">
       <button class="btn btn-secondary" id="attack-btn">Ataque (0/1)</button>
@@ -1257,6 +1293,8 @@
           sandiaCard: null,
           sandiaOwner: null,
           usedFruitAttacks: { p1: {}, p2: {} },
+          fertilizerShield: { p1: false, p2: false },
+          cloudTurn: null,
           turn: 'p1',
           turnStartedAt: Date.now(),
           attackedThisTurn: false,
@@ -1293,6 +1331,11 @@
         p1: raw?.usedFruitAttacks?.p1 || {},
         p2: raw?.usedFruitAttacks?.p2 || {}
       },
+      fertilizerShield: {
+        p1: Boolean(raw?.fertilizerShield?.p1),
+        p2: Boolean(raw?.fertilizerShield?.p2)
+      },
+      cloudTurn: raw?.cloudTurn || null,
       turn: raw?.turn || 'p1',
       turnStartedAt: raw?.turnStartedAt || Date.now(),
       attackedThisTurn: Boolean(raw?.attackedThisTurn),
@@ -1497,18 +1540,11 @@
     return p1HasSemilla || p2HasSemilla;
   }
 
-  // Regla de avance + bloqueo en hilera/prerrequisito:
-  // Requiere al menos un prerrequisito propio (si la fruta lo tiene),
-  // y si el rival ocupa alguno de los prerrequisitos o la misma fruta en su campo,
-  // bloquea el avance directo hasta que ataques o no haya bloqueo rival.
-  function getBlockingRivalFruitForState(stateObj, owner, fruit) {
+  // Avance libre por defecto: solo exige prerrequisito propio si la fruta lo tiene.
+  // Si el rival ya tiene esa misma fruta en su campo, se habilita duelo directo al colocar/chocar.
+  function hasSameFruitDuelOnBoard(stateObj, owner, fruit) {
     const enemy = owner === 'p1' ? 'p2' : 'p1';
-    const enemyBoard = stateObj?.board?.[enemy] || {};
-    const reqs = PREREQUISITES[fruit] || [];
-    for (const req of reqs) {
-      if (enemyBoard[req]) return req;
-    }
-    return null;
+    return Boolean(stateObj?.board?.[enemy]?.[fruit]);
   }
 
   function canPlaceFruitOnBoardForState(stateObj, owner, fruit) {
@@ -1516,13 +1552,8 @@
     const board = stateObj?.board?.[owner] || {};
     if (board[fruit]) return false;
     const reqs = PREREQUISITES[fruit] || [];
-    if (reqs.length > 0 && !reqs.some(reqFruit => Boolean(board[reqFruit]))) {
-      return false;
-    }
-    if (getBlockingRivalFruitForState(stateObj, owner, fruit)) {
-      return false;
-    }
-    return true;
+    if (reqs.length === 0) return true;
+    return reqs.some(reqFruit => Boolean(board[reqFruit]));
   }
 
   function playerHasAnyPlayableMove(stateObj, role) {
@@ -1553,14 +1584,12 @@
           return true;
         }
       }
-      if (EFFECT_TYPES.includes(act.type)) {
-        if (act.type === 'sol' && Object.values(board).some(c => c && c.state !== 'madura')) return true;
-        if (act.type === 'fertilizante' && Object.values(board).some(c => c && c.state !== 'podrida')) return true;
-        if (act.type === 'nube' && Object.values(enemyBoard).some(c => c && c.state !== 'verde')) return true;
-      }
+      if (act.type === 'sol' && Object.values(enemyBoard).some(c => c && (c.wasGreen || c.state === 'verde'))) return true;
+      if (act.type === 'fertilizante' && !stateObj.fertilizerShield?.[role]) return true;
+      if (act.type === 'nube' && stateObj.cloudTurn !== role) return true;
     }
 
-    if (!stateObj.attackedThisTurn && stateObj.turn === role) {
+    if (!stateObj.attackedThisTurn && stateObj.turn === role && !stateObj.fertilizerShield?.[enemy]) {
       for (const fruit of Object.keys(enemyBoard)) {
         if (stateObj.usedFruitAttacks?.[role]?.[fruit]) continue;
         if (board[fruit] || hand.some(c => c.fruit === fruit)) {
@@ -1821,33 +1850,81 @@
       return;
     }
 
+    // Fertilizante: escudo protector por 1 turno bloqueando cualquier ataque
+    if (currentItem.type === 'fertilizante') {
+      const next = structuredClone(gameState);
+      next.fertilizerShield[myRole] = true;
+      next.activators[myRole][slotIdx] = null;
+      next.lastFx = {
+        id: `${Date.now()}-${Math.random()}`,
+        type: 'showcase',
+        cardType: 'fertilizante',
+        title: '¡FERTILIZANTE PROTECTOR!',
+        subtitle: `${actorName} bloquea cualquier ataque por 1 turno`
+      };
+      next.lastLog = `🛡️ ¡${actorName} activó FERTILIZANTE! Su campo queda protegido contra cualquier ataque durante este turno/respuesta.`;
+      await saveGameState(next);
+      return;
+    }
+
+    // Nube: nubla por 1 turno la jugada del usuario frente al rival
+    if (currentItem.type === 'nube') {
+      const next = structuredClone(gameState);
+      next.cloudTurn = myRole;
+      next.activators[myRole][slotIdx] = null;
+      next.lastFx = {
+        id: `${Date.now()}-${Math.random()}`,
+        type: 'showcase',
+        cardType: 'nube',
+        title: '¡NUBE ACTIVADA!',
+        subtitle: `${actorName} oculta su jugada al rival por 1 turno`
+      };
+      next.lastLog = `☁️ ¡${actorName} activó NUBE! El rival no verá los detalles de tu jugada durante este turno.`;
+      await saveGameState(next);
+      return;
+    }
+
+    // Sol: roba las cartas verdes del rival (aunque ya estén podridas o tenga versión madura en mano) y las pasa a tu campo en MADURA
+    if (currentItem.type === 'sol') {
+      const next = structuredClone(gameState);
+      const enemyBoard = next.board[enemyRole] || {};
+      const stolenFruits = [];
+
+      for (const [fruit, cardObj] of Object.entries(enemyBoard)) {
+        if (!cardObj) continue;
+        const qualifiesAsGreenOrigin = Boolean(cardObj.wasGreen) || cardObj.state === 'verde';
+        if (qualifiesAsGreenOrigin) {
+          stolenFruits.push(fruit);
+          delete next.board[enemyRole][fruit];
+          next.board[myRole][fruit] = {
+            state: 'madura',
+            mode: 'avance',
+            wasGreen: true
+          };
+        }
+      }
+
+      next.activators[myRole][slotIdx] = null;
+      next.lastFx = {
+        id: `${Date.now()}-${Math.random()}`,
+        type: 'showcase',
+        cardType: 'sol',
+        title: '¡SOL ROBADOR!',
+        subtitle: stolenFruits.length > 0
+          ? `${actorName} maduró y robó: ${stolenFruits.map(f => f.toUpperCase()).join(', ')}`
+          : `${actorName} activó Sol (no había cartas verdes del rival en campo)`
+      };
+      next.lastLog = stolenFruits.length > 0
+        ? `☀️ ¡${actorName} activó SOL! Robó y colocó en MADURA: ${stolenFruits.map(f => f.toUpperCase()).join(', ')}.`
+        : `☀️ ${actorName} activó SOL, pero el rival no tenía cartas verdes en juego.`;
+      await saveGameState(next);
+      return;
+    }
+
     activeActivatorSlot = (activeActivatorSlot === slotIdx && activeActivatorType === currentItem.type) ? null : slotIdx;
     activeActivatorType = activeActivatorSlot !== null ? currentItem.type : null;
     activeSemillaFruit = null;
     renderAll();
-  }
-
-  async function applyEffectOnTarget(effectType, targetOwner, targetFruit, newState) {
-    if (!canStillPlayInTurn() || activeActivatorSlot === null) return;
-    const next = structuredClone(gameState);
-    const actorName = myRole === 'p1' ? 'Jugador 1' : 'Jugador 2';
-    const cardObj = next.board[targetOwner]?.[targetFruit];
-    if (!cardObj) return;
-
-    const oldState = cardObj.state;
-    cardObj.state = newState;
-    next.activators[myRole][activeActivatorSlot] = null;
-    next.lastFx = {
-      id: `${Date.now()}-${Math.random()}`,
-      type: 'showcase',
-      cardType: effectType,
-      title: `¡EFECTO ${effectType.toUpperCase()}!`,
-      subtitle: `${targetFruit.toUpperCase()}: ${oldState} → ${newState}`
-    };
-    next.lastLog = `✨ ¡${actorName} activó ${effectType.toUpperCase()} sobre ${targetFruit.toUpperCase()} (${oldState} → ${newState})!`;
-    activeActivatorSlot = null;
-    activeActivatorType = null;
-    await saveGameState(next);
   }
 
   async function executeSemillaFinal(fruitChoice, stateChoice) {
@@ -1878,7 +1955,11 @@
         next.lastLog = `🌱🚨 ¡${actorName} germinó una SANDÍA (${stateChoice.toUpperCase()})! ¡ALERTA: el rival debe responder ya!`;
       }
     } else {
-      next.board[myRole][fruitChoice] = { state: stateChoice, mode: 'avance' };
+      next.board[myRole][fruitChoice] = {
+        state: stateChoice,
+        mode: 'avance',
+        wasGreen: stateChoice === 'verde'
+      };
       next.lastFx = {
         id: `${Date.now()}-${Math.random()}`,
         type: 'summon',
@@ -1930,6 +2011,11 @@
     const myHand = [...gameState.hands[myRole]];
 
     if (attackMode) {
+      if (gameState.fertilizerShield?.[enemyRole]) {
+        alert('🛡️ El rival tiene activo FERTILIZANTE y bloquea cualquier ataque en este turno.');
+        return;
+      }
+
       const targetEnemy = (slotOwner === enemyRole) || (slotOwner === myRole && gameState.board[myRole][fruit] && gameState.board[enemyRole][fruit]);
       if (!targetEnemy) return;
       if (gameState.usedFruitAttacks[myRole][fruit]) return;
@@ -1965,7 +2051,11 @@
         puddleState = enemyCard.state;
         puddleTarget = { owner: enemyRole, fruit };
         delete next.board[enemyRole][fruit];
-        next.board[myRole][fruit] = { state: attackerState, mode: 'avance' };
+        next.board[myRole][fruit] = {
+          state: attackerState,
+          mode: 'avance',
+          wasGreen: Boolean(enemyCard.wasGreen) || attackerState === 'verde'
+        };
         next.lastLog = `⚡ ¡${actorName} se teletransportó con ${fruit.toUpperCase()} (${attackerState}) y eliminó la del rival!`;
       } else if (result === 'lose') {
         if (!fromHand) {
@@ -1978,7 +2068,13 @@
         puddleState = enemyCard.state;
         puddleTarget = { owner: enemyRole, fruit };
         delete next.board[enemyRole][fruit];
-        if (!fromHand) next.board[myRole][fruit] = { state: attackerState, mode: 'avance' };
+        if (!fromHand) {
+          next.board[myRole][fruit] = {
+            state: attackerState,
+            mode: 'avance',
+            wasGreen: Boolean(next.board[myRole][fruit]?.wasGreen) || attackerState === 'verde'
+          };
+        }
         next.lastLog = `⚡ ¡Empate en ${fruit.toUpperCase()}! La carta rival cayó.`;
       }
 
@@ -2005,26 +2101,56 @@
       return;
     }
 
+    // Colocar fruta o resolver duelo directo si el rival ya tiene esa misma fruta en el campo
     if (selectedHandIndex !== null && slotOwner === myRole) {
       const card = myHand[selectedHandIndex];
       if (!card || card.fruit !== fruit) return;
-      const blocker = getBlockingRivalFruitForState(gameState, myRole, fruit);
-      if (blocker) {
-        alert(`El rival tiene ${blocker.toUpperCase()} bloqueando el avance hacia ${fruit.toUpperCase()}. ¡Ataca primero para despejar la ruta!`);
-        return;
-      }
       if (!canPlaceFruitOnBoard(myRole, fruit)) return;
 
       const next = structuredClone(gameState);
-      next.board[myRole][fruit] = { state: card.state, mode: 'avance' };
+      const actorName = myRole === 'p1' ? 'Jugador 1' : 'Jugador 2';
       next.hands[myRole].splice(selectedHandIndex, 1);
+
+      const rivalFruitCard = next.board[enemyRole][fruit];
+      if (rivalFruitCard && !next.fertilizerShield?.[enemyRole]) {
+        const duelResult = resolveCombat(card.state, rivalFruitCard.state);
+        if (duelResult === 'win') {
+          spawnRadioactivePuddle(enemyRole, fruit, rivalFruitCard.state);
+          delete next.board[enemyRole][fruit];
+          next.board[myRole][fruit] = {
+            state: card.state,
+            mode: 'avance',
+            wasGreen: card.state === 'verde'
+          };
+          next.lastLog = `⚔️ ¡Duelo de ${fruit.toUpperCase()}! ${actorName} (${card.state}) ganó y avanzó; el rival perdió su ${fruit.toUpperCase()}.`;
+        } else if (duelResult === 'lose') {
+          spawnRadioactivePuddle(myRole, fruit, card.state);
+          next.lastLog = `⚔️ ¡Duelo de ${fruit.toUpperCase()}! La ${fruit.toUpperCase()} rival (${rivalFruitCard.state}) frenó el avance de ${actorName} (${card.state}).`;
+        } else {
+          spawnRadioactivePuddle(enemyRole, fruit, rivalFruitCard.state);
+          delete next.board[enemyRole][fruit];
+          next.board[myRole][fruit] = {
+            state: card.state,
+            mode: 'avance',
+            wasGreen: card.state === 'verde'
+          };
+          next.lastLog = `⚔️ ¡Duelo parejo de ${fruit.toUpperCase()}! ${actorName} tomó la casilla y cayó la carta rival.`;
+        }
+      } else {
+        next.board[myRole][fruit] = {
+          state: card.state,
+          mode: 'avance',
+          wasGreen: card.state === 'verde'
+        };
+        next.lastLog = `✨ ¡${actorName} avanzó colocando ${fruit.toUpperCase()} (${card.state})!`;
+      }
+
       next.lastFx = {
         id: `${Date.now()}-${Math.random()}`,
         type: 'summon',
         owner: myRole,
         fruit
       };
-      next.lastLog = `✨ ¡${myRole === 'p1' ? 'Jugador 1' : 'Jugador 2'} invocó ${fruit.toUpperCase()} (${card.state})!`;
       selectedHandIndex = null;
       await saveGameState(next);
     }
@@ -2081,6 +2207,12 @@
       const drawn = next.deck.pop();
       next.hands[nextRole].push(drawn);
       drewNote = ' (+1 carta automática)';
+    }
+
+    // Limpiar efectos de 1 turno al cerrar el turno del jugador activo
+    next.fertilizerShield[myRole] = false;
+    if (next.cloudTurn === myRole) {
+      next.cloudTurn = null;
     }
 
     const prefix = byTimeout ? '⏱ Tiempo agotado. ' : '';
@@ -2141,55 +2273,10 @@
     }
 
     modal.classList.add('open');
-    const enemyRole = getEnemyRole();
 
-    if (activeActivatorType === 'sol') {
-      title.textContent = '☀️ SOL ACTIVADO: Elige una fruta tuya para madurarla (o purificarla si está podrida):';
-      const myEntries = Object.entries(gameState.board[myRole] || {}).filter(([, c]) => c && c.state !== 'madura');
-      if (myEntries.length === 0) {
-        title.textContent = '☀️ No tienes frutas verdes o podridas en tu campo para el Sol.';
-      } else {
-        myEntries.forEach(([fruit, cardObj]) => {
-          const nextSt = cardObj.state === 'podrida' ? 'verde' : 'madura';
-          const b = document.createElement('button');
-          b.className = 'btn btn-draw';
-          b.textContent = `${fruit.toUpperCase()} (${cardObj.state} → ${nextSt})`;
-          b.onclick = () => applyEffectOnTarget('sol', myRole, fruit, nextSt);
-          opts.appendChild(b);
-        });
-      }
-    } else if (activeActivatorType === 'fertilizante') {
-      title.textContent = '🧪 FERTILIZANTE ACTIVADO: Elige una fruta tuya para impulsar su estado:';
-      const myEntries = Object.entries(gameState.board[myRole] || {}).filter(([, c]) => c && c.state !== 'podrida');
-      if (myEntries.length === 0) {
-        title.textContent = '🧪 No tienes frutas que puedan subir de estado con Fertilizante.';
-      } else {
-        myEntries.forEach(([fruit, cardObj]) => {
-          const nextSt = cardObj.state === 'verde' ? 'madura' : 'podrida';
-          const b = document.createElement('button');
-          b.className = 'btn btn-draw';
-          b.textContent = `${fruit.toUpperCase()} (${cardObj.state} → ${nextSt})`;
-          b.onclick = () => applyEffectOnTarget('fertilizante', myRole, fruit, nextSt);
-          opts.appendChild(b);
-        });
-      }
-    } else if (activeActivatorType === 'nube') {
-      title.textContent = '☁️ NUBE ACTIVADA: Elige una fruta rival para enfriarla/debilitarla a VERDE:';
-      const enemyEntries = Object.entries(gameState.board[enemyRole] || {}).filter(([, c]) => c && c.state !== 'verde');
-      if (enemyEntries.length === 0) {
-        title.textContent = '☁️ El rival no tiene frutas maduras o podridas para debilitar con Nube.';
-      } else {
-        enemyEntries.forEach(([fruit, cardObj]) => {
-          const b = document.createElement('button');
-          b.className = 'btn btn-secondary';
-          b.textContent = `Rival ${fruit.toUpperCase()} (${cardObj.state} → verde)`;
-          b.onclick = () => applyEffectOnTarget('nube', enemyRole, fruit, 'verde');
-          opts.appendChild(b);
-        });
-      }
-    } else if (activeActivatorType === 'semilla') {
+    if (activeActivatorType === 'semilla') {
       if (!activeSemillaFruit) {
-        title.textContent = '🌱 SEMILLA ACTIVADA: Elige la fruta que te falta (sin bloqueo rival y con estados libres):';
+        title.textContent = '🌱 SEMILLA ACTIVADA: Elige la fruta que te falta (solo estados libres):';
         const candidateFruits = FRUITS.filter(f =>
           canPlaceFruitOnBoard(myRole, f) &&
           getAvailableStatesForFruit(f).length > 0
@@ -2261,6 +2348,7 @@
     const myHand = gameState.hands[myRole] || [];
     const selectedCard = selectedHandIndex !== null ? myHand[selectedHandIndex] : null;
     const enemyRole = getEnemyRole();
+    const isCloudMaskedForMe = owner !== myRole && gameState.cloudTurn === owner;
 
     rows.forEach(rowFruits => {
       const rowDiv = document.createElement('div');
@@ -2273,14 +2361,14 @@
         if (activePath.includes(fruit)) slot.classList.add('path-active');
         if (pendingHitKey === `${owner}:${fruit}`) slot.classList.add('hit-flash');
 
-        const blocker = owner === myRole ? getBlockingRivalFruitForState(gameState, myRole, fruit) : null;
-        if (blocker) slot.classList.add('blocked-by-rival');
+        const canDuel = owner === myRole && hasSameFruitDuelOnBoard(gameState, myRole, fruit);
+        if (canDuel) slot.classList.add('duel-ready');
 
         if (canStillPlayInTurn()) {
           if (selectedCard && owner === myRole && selectedCard.fruit === fruit && canPlaceFruitOnBoard(myRole, fruit)) {
             slot.classList.add('highlight');
           }
-          if (attackMode && owner === enemyRole && gameState.board[enemyRole][fruit] && !gameState.usedFruitAttacks[myRole][fruit]) {
+          if (attackMode && owner === enemyRole && !gameState.fertilizerShield?.[enemyRole] && gameState.board[enemyRole][fruit] && !gameState.usedFruitAttacks[myRole][fruit]) {
             const hasAttacker = (selectedCard?.fruit === fruit) || Boolean(gameState.board[myRole][fruit]);
             if (hasAttacker) slot.classList.add('targetable');
           }
@@ -2296,8 +2384,12 @@
         if (placed) {
           const cardEl = document.createElement('div');
           const shouldAnimateSummon = pendingSummonKey === `${owner}:${fruit}`;
-          cardEl.className = `board-card state-${placed.state} ${shouldAnimateSummon ? 'invoked-anim' : ''}`;
-          cardEl.style.backgroundImage = `url('${getCardImagePath(fruit, placed.state)}')`;
+          if (isCloudMaskedForMe) {
+            cardEl.className = `board-card cloud-masked ${shouldAnimateSummon ? 'invoked-anim' : ''}`;
+          } else {
+            cardEl.className = `board-card state-${placed.state} ${shouldAnimateSummon ? 'invoked-anim' : ''}`;
+            cardEl.style.backgroundImage = `url('${getCardImagePath(fruit, placed.state)}')`;
+          }
           content.appendChild(cardEl);
         }
 
@@ -2331,10 +2423,15 @@
     sandiaContent.innerHTML = `<div class="slot-title">SANDÍA${ownerTag}</div>`;
 
     if (gameState.sandiaCard) {
+      const maskSandia = gameState.sandiaOwner && gameState.sandiaOwner !== myRole && gameState.cloudTurn === gameState.sandiaOwner;
       const cardEl = document.createElement('div');
       const shouldAnimateSummon = pendingSummonKey && pendingSummonKey.endsWith(':sandia');
-      cardEl.className = `board-card state-${gameState.sandiaCard.state} ${shouldAnimateSummon ? 'invoked-anim' : ''}`;
-      cardEl.style.backgroundImage = `url('${getCardImagePath('sandia', gameState.sandiaCard.state)}')`;
+      if (maskSandia) {
+        cardEl.className = `board-card cloud-masked ${shouldAnimateSummon ? 'invoked-anim' : ''}`;
+      } else {
+        cardEl.className = `board-card state-${gameState.sandiaCard.state} ${shouldAnimateSummon ? 'invoked-anim' : ''}`;
+        cardEl.style.backgroundImage = `url('${getCardImagePath('sandia', gameState.sandiaCard.state)}')`;
+      }
       sandiaContent.appendChild(cardEl);
     }
   }
@@ -2377,16 +2474,24 @@
       document.getElementById('status-bar').textContent = `Turno rival (${gameState.turn === 'p1' ? 'J1' : 'J2'})`;
     }
 
-    document.getElementById('top-field-title').textContent = `RIVAL (${enemyRole === 'p1' ? 'J1' : 'J2'})`;
-    document.getElementById('bottom-field-title').textContent = `TU CAMPO (${myRole === 'p1' ? 'J1' : 'J2'})`;
+    const topShield = gameState.fertilizerShield?.[enemyRole] ? `<span class="shield-pill">🛡️ ESCUDO</span>` : '';
+    const topCloud = gameState.cloudTurn === enemyRole ? `<span class="cloud-pill">☁️ NUBE</span>` : '';
+    const botShield = gameState.fertilizerShield?.[myRole] ? `<span class="shield-pill">🛡️ ESCUDO</span>` : '';
+    const botCloud = gameState.cloudTurn === myRole ? `<span class="cloud-pill">☁️ NUBE</span>` : '';
+
+    document.getElementById('top-field-title').innerHTML = `RIVAL (${enemyRole === 'p1' ? 'J1' : 'J2'}) ${topShield} ${topCloud}`;
+    document.getElementById('bottom-field-title').innerHTML = `TU CAMPO (${myRole === 'p1' ? 'J1' : 'J2'}) ${botShield} ${botCloud}`;
     document.getElementById('top-count').textContent = `Campo: ${enemyFieldCount}/15 • Mano: ${enemyHand.length}`;
     document.getElementById('bottom-count').textContent = `Campo: ${myFieldCount}/15 • Mano: ${myHand.length}`;
 
     const selectedCard = selectedHandIndex !== null ? myHand[selectedHandIndex] : null;
     renderSandiaCenterSlot(canPlayNow, selectedCard, canWin, myPath);
 
-    document.getElementById('attack-btn').disabled = !canPlayNow || gameState.attackedThisTurn;
-    document.getElementById('attack-btn').textContent = attackMode ? 'Cancelar' : `Ataque (${gameState.attackedThisTurn ? '1' : '0'}/1)`;
+    const rivalProtected = Boolean(gameState.fertilizerShield?.[enemyRole]);
+    document.getElementById('attack-btn').disabled = !canPlayNow || gameState.attackedThisTurn || rivalProtected;
+    document.getElementById('attack-btn').textContent = rivalProtected
+      ? 'Escudo Rival 🛡️'
+      : (attackMode ? 'Cancelar' : `Ataque (${gameState.attackedThisTurn ? '1' : '0'}/1)`);
     document.getElementById('end-turn-btn').disabled = !isMyTurn();
 
     renderFieldRows('top-field', enemyRole, true);
