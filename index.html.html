@@ -648,8 +648,7 @@
   </div>
 
   <div class="stage-wrapper">
-    <div id="board">
-      <video class="video-fondo-rot" autoplay loop muted playsinline>
+    <video id="bg-video-rot" class="video-fondo-rot" autoplay loop muted playsinline preload="auto" disablePictureInPicture>
         <source src="assets/tablero-rot-loop.mp4" type="video/mp4">
       </video>
       <canvas id="lab-canvas"></canvas>
@@ -2221,7 +2220,21 @@
   window.addEventListener('resize', () => {
     if (gameState) renderAll();
   });
-  connectToRoom();
+  const bgVideo = document.getElementById('bg-video-rot');
+  function tryPlayBgVideo() {
+    if (!bgVideo) return;
+    bgVideo.muted = true;
+    const p = bgVideo.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {});
+    }
+  }
+  tryPlayBgVideo();
+  document.addEventListener('pointerdown', tryPlayBgVideo, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) tryPlayBgVideo();
+  });
+connectToRoom();
 </script>
 
 </body>
