@@ -4,90 +4,83 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ROT – Rise of the Fruits (1v1 En Vivo)</title>
+
 <style>
   :root {
     --line-red: #b93b3b;
     --verde: #2e7d32;
     --madura: #d97706;
     --podrida: #6b21a8;
-    --stone-dark: #16191d;
-    --stone-mid: #25292f;
-    --stone-light: #353b44;
-    --rad-green: #4ade80;
-    --rad-amber: #f59e0b;
-    --rad-purple: #a855f7;
   }
 
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  * {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-  body {
+  html, body {
     margin: 0;
-    background:
-      radial-gradient(circle at 50% 12%, #262c36 0%, #101318 65%, #07080a 100%),
-      #090a0c;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #07090b;
     color: #f4f4f5;
+    overflow: hidden;
+  }
+
+  .app-shell {
+    width: 100vw;
+    height: 100vh;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
-    padding: 6px;
-    overflow-x: hidden;
+    justify-content: space-between;
+    padding: 4px 8px;
+    gap: 4px;
   }
 
-  header, #lobby-bar, #controls-panel, #board {
+  /* Barra superior compacta */
+  header, #lobby-bar {
     width: 100%;
-    max-width: 980px;
-  }
-
-  header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #27272a;
-    padding: 8px 12px;
-    border-radius: 10px;
-    margin-bottom: 6px;
-    border: 1px solid #3f3f46;
+    background: rgba(24, 24, 27, 0.88);
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     gap: 6px;
     flex-wrap: wrap;
+    font-size: 0.74rem;
+    z-index: 20;
   }
 
   header h1 {
     margin: 0;
-    font-size: 1rem;
-    letter-spacing: 1px;
+    font-size: 0.86rem;
+    letter-spacing: 0.8px;
     color: #facc15;
   }
 
-  .hud-right {
+  .hud-right, .role-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: wrap;
   }
 
   #timer-badge, #deck-counter, #sync-badge {
-    background: #18181b;
-    padding: 3px 8px;
+    background: rgba(10, 12, 15, 0.9);
+    padding: 2px 7px;
     border-radius: 999px;
-    font-size: 0.76rem;
+    font-size: 0.7rem;
     font-weight: 800;
   }
 
-  #timer-badge {
-    border: 1.5px solid #facc15;
-    color: #fde047;
-  }
-
-  #deck-counter {
-    border: 1.5px solid rgba(74, 222, 128, 0.55);
-    color: #86efac;
-  }
-
-  #sync-badge {
-    border: 1.5px solid rgba(56, 189, 248, 0.55);
-    color: #7dd3fc;
-  }
+  #timer-badge { border: 1px solid #facc15; color: #fde047; }
+  #deck-counter { border: 1px solid rgba(74, 222, 128, 0.5); color: #86efac; }
+  #sync-badge { border: 1px solid rgba(56, 189, 248, 0.5); color: #7dd3fc; }
 
   #timer-badge.urgent {
     border-color: #ef4444;
@@ -101,138 +94,87 @@
     to { transform: scale(1.06); }
   }
 
-  #lobby-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #27272a;
-    padding: 7px 12px;
-    border-radius: 10px;
-    margin-bottom: 6px;
-    border: 1px solid #3f3f46;
-    gap: 6px;
-    flex-wrap: wrap;
-    font-size: 0.8rem;
-  }
-
-  .role-controls {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex-wrap: wrap;
-  }
-
   input {
-    background: #18181b;
+    background: #121417;
     color: #fff;
     border: 1px solid #52525b;
-    border-radius: 6px;
-    padding: 5px 8px;
-    width: 112px;
-    font-size: 0.8rem;
+    border-radius: 5px;
+    padding: 3px 7px;
+    width: 96px;
+    font-size: 0.72rem;
   }
 
   .btn {
     background: #dc2626;
     color: #fff;
     border: none;
-    padding: 6px 10px;
-    border-radius: 6px;
+    padding: 4px 8px;
+    border-radius: 5px;
     font-weight: bold;
     cursor: pointer;
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     transition: transform 0.12s ease, background 0.15s ease;
   }
   .btn:hover { background: #b91c1c; }
   .btn:active:not(:disabled) { transform: scale(0.96); }
-  .btn:disabled { background: #52525b; cursor: not-allowed; opacity: 0.65; }
+  .btn:disabled { background: #52525b; cursor: not-allowed; opacity: 0.6; }
   .btn-secondary { background: #2563eb; }
   .btn-draw { background: #16a34a; }
   .btn-role { background: #3f3f46; border: 1px solid #71717a; }
   .btn-role.active { background: #eab308; color: #18181b; border-color: #fef08a; }
 
   #status-bar {
-    font-size: 0.82rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: #a7f3d0;
   }
 
+  /* Escenario central 16:9 con el video animado del laboratorio y capa invisible encima */
+  .stage-wrapper {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   #board {
     position: relative;
-    background:
-      radial-gradient(circle at 50% 50%, rgba(34, 197, 94, 0.08) 0%, transparent 56%),
-      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px) 0 0 / 32px 32px,
-      linear-gradient(180deg, rgba(255,255,255,0.025) 1px, transparent 1px) 0 0 / 32px 32px,
-      linear-gradient(180deg, #2b313a 0%, #1c2026 52%, #13161a 100%);
-    color: #e4e4e7;
-    border: 3px solid #5c6573;
-    border-radius: 20px;
-    padding: 12px 12px 16px;
-    transform: perspective(1050px) rotateX(6deg);
-    transform-style: preserve-3d;
-    box-shadow:
-      0 3px 0 #262b33,
-      0 6px 0 #1c2026,
-      0 10px 0 #121519,
-      0 14px 0 #0a0c0e,
-      0 28px 50px rgba(0, 0, 0, 0.9),
-      inset 0 2px 3px rgba(255, 255, 255, 0.16),
-      inset 0 0 24px rgba(0, 0, 0, 0.65);
+    width: 100%;
+    height: 100%;
+    max-width: calc(100vh * 1.777);
+    max-height: calc(100vw * 0.5625);
+    aspect-ratio: 16 / 9;
+    border-radius: 14px;
     overflow: hidden;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+    border: 2px solid rgba(74, 222, 128, 0.25);
   }
 
   #board.sandia-alert-active {
     border-color: #facc15;
-    box-shadow:
-      0 0 26px rgba(250, 204, 21, 0.75),
-      0 28px 50px rgba(0, 0, 0, 0.92),
-      inset 0 0 24px rgba(239, 68, 68, 0.28);
-    animation: sandiaBoardPulse 0.9s ease-in-out infinite alternate;
+    box-shadow: 0 0 24px rgba(250, 204, 21, 0.75);
   }
 
-  @keyframes sandiaBoardPulse {
-    from { filter: brightness(1); }
-    to { filter: brightness(1.08); }
-  }
-
-  #board::before {
-    content: "";
+  /* Video de fondo 16:9 */
+  .video-fondo-rot {
     position: absolute;
-    inset: 7px;
-    border-radius: 14px;
-    border: 1.5px solid rgba(250, 204, 21, 0.16);
-    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
     pointer-events: none;
-    z-index: 2;
+    z-index: 1;
   }
 
-  .lab-pipe {
-    position: absolute;
-    top: 9%;
-    bottom: 9%;
-    width: 8px;
-    background: linear-gradient(90deg, #171514 0%, #44372f 48%, #1d1917 100%);
-    border: 1px solid #0c0b0b;
-    border-radius: 6px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75);
-    pointer-events: none;
-    z-index: 4;
-  }
-  .lab-pipe.left-pipe { left: 2px; }
-  .lab-pipe.right-pipe { right: 2px; }
-
-  .lab-pipe::after {
-    content: "";
-    position: absolute;
-    left: 2px;
-    right: 2px;
-    top: 14%;
-    bottom: 14%;
-    border-radius: 4px;
-    background: linear-gradient(180deg, #22c55e, #a3e635, #15803d);
-    box-shadow: 0 0 8px rgba(74, 222, 128, 0.65);
-    opacity: 0.82;
+  /* Ocultamos los adornos viejos de CSS para dejar limpio el arte del laboratorio */
+  #board::before,
+  .lab-pipe,
+  .field-label,
+  .act-header {
+    display: none !important;
   }
 
   #lab-canvas {
@@ -241,381 +183,116 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 20;
+    z-index: 12;
   }
 
   #fx-layer {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 30;
+    z-index: 25;
   }
 
-  .field-label {
-    position: relative;
-    z-index: 5;
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
-    color: #e2e8f0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    padding: 2px 6px;
+  /* Contenedor invisible de casillas posicionadas sobre el arte 16:9 */
+  .overlay-board-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
   }
 
-  .shield-pill {
-    background: rgba(34, 197, 94, 0.2);
-    border: 1px solid #4ade80;
-    color: #bbf7d0;
-    padding: 1px 6px;
-    border-radius: 999px;
-    font-size: 0.6rem;
-    font-weight: 800;
-  }
-
-  .cloud-pill {
-    background: rgba(148, 163, 184, 0.22);
-    border: 1px solid #cbd5e1;
-    color: #f8fafc;
-    padding: 1px 6px;
-    border-radius: 999px;
-    font-size: 0.6rem;
-    font-weight: 800;
-  }
-
-  .arena-split {
-    position: relative;
-    z-index: 5;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 7px;
-    padding: 7px 6px;
-    border-radius: 12px;
-    background: rgba(11, 14, 18, 0.58);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow:
-      0 3px 0 rgba(0, 0, 0, 0.45),
-      inset 0 2px 9px rgba(0, 0, 0, 0.72);
-  }
-
-  @media (min-width: 720px) {
-    .arena-split {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
-    }
-  }
-
-  .player-field {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .activators-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    background: rgba(15, 18, 23, 0.9);
-    border: 1.5px solid #4b5563;
-    border-radius: 10px;
-    padding: 6px 8px;
-    box-shadow: 0 3px 0 #0b0d10, inset 0 2px 6px rgba(0, 0, 0, 0.75);
-  }
-
-  @media (min-width: 720px) {
-    .activators-col {
-      min-width: 96px;
-      padding: 7px;
-    }
-  }
-
-  .act-header {
-    font-size: 0.54rem;
-    font-weight: 900;
-    color: #fde047;
-    text-transform: uppercase;
-    text-align: center;
-    letter-spacing: 0.3px;
-  }
-
-  .act-slots-wrap {
-    display: flex;
-    flex-direction: row;
-    gap: 6px;
-  }
-
-  @media (min-width: 720px) {
-    .act-slots-wrap {
-      flex-direction: column;
-    }
-  }
-
+  /* Casilla invisible pero interactiva */
+  .slot,
+  .sandia-card-slot,
   .act-slot {
-    position: relative;
-    width: 66px;
-    height: 64px;
-    border-radius: 7px;
-    border: 1.5px dashed #9ca3af;
-    background: rgba(24, 27, 32, 0.94);
+    position: absolute;
+    background: transparent !important;
+    border: 1.5px solid transparent !important;
+    box-shadow: none !important;
+    cursor: pointer;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    font-size: 0.48rem;
-    font-weight: 800;
-    text-align: center;
-    padding: 2px;
-    color: #e5e7eb;
-    overflow: hidden;
-    box-shadow: 0 3px 0 #0b0c0e, inset 0 1px 4px rgba(0, 0, 0, 0.8);
-    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    padding: 0;
+    margin: 0;
+    border-radius: 6px;
+    overflow: visible;
+    transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
   }
 
-  @media (min-width: 720px) {
-    .act-slot { width: 78px; height: 76px; font-size: 0.52rem; }
-  }
-
-  .act-slot.highlight {
-    background: rgba(250, 204, 21, 0.24);
-    color: #fef08a;
-    border: 2px solid #facc15;
-    box-shadow: 0 0 12px rgba(234, 179, 8, 0.85);
-  }
-
-  .act-slot.filled-own {
-    border: 2px solid #eab308;
-    background-size: 100% 100% !important;
-    background-repeat: no-repeat !important;
-    background-position: center !important;
-  }
-
-  .act-slot.filled-enemy {
-    background: #27272a;
-    color: #f4f4f5;
-    border: 2px solid #a1a1aa;
-    cursor: default;
-  }
-
-  .row {
-    display: flex;
-    justify-content: center;
-    gap: 4px;
-    flex-wrap: nowrap;
-  }
-
-  .slot {
-    position: relative;
-    width: 48px;
-    height: 66px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    padding-top: 2px;
-    cursor: pointer;
-    border-radius: 8px;
-    background: linear-gradient(160deg, #323842 0%, #1d2127 72%, #13161a 100%);
-    border: 1.5px solid #4d5562;
-    box-shadow: 0 3px 0 #0b0d10, inset 0 1px 1px rgba(255, 255, 255, 0.1);
-    transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
-  }
-
-  @media (min-width: 640px) {
-    .slot { width: 76px; height: 96px; }
-    .row { gap: 7px; }
-  }
-
-  .slot.path-active {
-    border-color: #4ade80;
-    box-shadow: 0 3px 0 #092413, 0 0 11px rgba(74, 222, 128, 0.6);
-  }
-
-  .slot.duel-ready {
-    border-color: #f97316;
-    box-shadow: 0 3px 0 #3a1806, 0 0 11px rgba(249, 115, 22, 0.65);
-  }
-
-  .slot.highlight {
-    background: rgba(250, 204, 21, 0.22);
-    border-color: #facc15;
-    box-shadow: 0 3px 0 #3b2d04, 0 0 13px rgba(234, 179, 8, 0.85);
-  }
-
-  .slot.targetable {
-    background: rgba(239, 68, 68, 0.25);
-    border-color: #ef4444;
-    box-shadow: 0 3px 0 #3b0808, 0 0 14px rgba(220, 38, 38, 0.88);
-  }
-
-  .slot.summon-flash {
-    border-color: #facc15;
-    box-shadow: 0 0 20px rgba(250, 204, 21, 0.95), inset 0 0 10px rgba(250, 204, 21, 0.6);
-  }
-
-  .slot.hit-flash {
-    border-color: #ef4444;
-    background: rgba(239, 68, 68, 0.35);
-    box-shadow: 0 0 22px rgba(239, 68, 68, 0.95);
+  /* Ocultamos los textos fijos viejos del tablero para que se lea el arte original del video */
+  .slot-title {
+    display: none !important;
   }
 
   .slot-content {
-    position: relative;
-    z-index: 6;
     width: 100%;
     height: 100%;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    text-align: center;
-    pointer-events: none;
-    padding: 1px 2px 2px;
-  }
-
-  .slot-title {
-    font-size: 0.45rem;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    color: #f3f4f6;
-    background: rgba(11, 13, 16, 0.86);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 1px 3px;
-    border-radius: 3px;
-    line-height: 1.1;
-  }
-
-  @media (min-width: 640px) {
-    .slot-title { font-size: 0.56rem; padding: 1px 5px; }
-  }
-
-  .center-divider {
-    position: relative;
-    z-index: 5;
-    display: flex;
     align-items: center;
     justify-content: center;
-    margin: 6px 0;
-    padding: 2px 0;
-  }
-  .center-divider::before {
-    content: "";
-    position: absolute;
-    left: 6px;
-    right: 6px;
-    height: 5px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, rgba(74, 222, 128, 0.14), rgba(74, 222, 128, 0.65), rgba(74, 222, 128, 0.14));
-    box-shadow: 0 0 12px rgba(74, 222, 128, 0.32);
-    z-index: 0;
+    pointer-events: none;
+    overflow: visible;
   }
 
-  .sandia-card-slot {
-    position: relative;
-    z-index: 2;
-    width: 58px;
-    height: 76px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    padding-top: 2px;
-    cursor: pointer;
-    border-radius: 9px;
-    background: linear-gradient(160deg, #243b2e 0%, #15241c 72%, #0d1712 100%);
-    border: 2px solid #22c55e;
-    box-shadow: 0 3px 0 #07140d, 0 0 14px rgba(34, 197, 94, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.14);
-    transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+  /* Indicadores sutiles solo cuando una casilla es seleccionable, objetivo o tiene carta */
+  .slot.highlight,
+  .sandia-card-slot.highlight,
+  .act-slot.highlight {
+    background: rgba(250, 204, 21, 0.24) !important;
+    border-color: #facc15 !important;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.85) !important;
   }
 
-  @media (min-width: 640px) {
-    .sandia-card-slot {
-      width: 84px;
-      height: 106px;
-    }
+  .slot.targetable {
+    background: rgba(239, 68, 68, 0.28) !important;
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.85) !important;
   }
 
-  .sandia-card-slot .slot-title {
-    color: #86efac;
-    border-color: rgba(74, 222, 128, 0.35);
-  }
-
-  .sandia-card-slot .board-card {
-    width: 50px;
-    height: 58px;
-  }
-
-  @media (min-width: 640px) {
-    .sandia-card-slot .board-card {
-      width: 74px;
-      height: 84px;
-    }
-  }
-
-  .sandia-card-slot.highlight {
-    background: rgba(250, 204, 21, 0.24);
-    border-color: #facc15;
-    box-shadow: 0 3px 0 #3b2d04, 0 0 18px rgba(250, 204, 21, 0.9);
+  .slot.duel-ready {
+    border-color: rgba(249, 115, 22, 0.65) !important;
   }
 
   .sandia-card-slot.occupied-sandia {
-    border-color: #ef4444;
-    box-shadow: 0 3px 0 #3b0808, 0 0 20px rgba(239, 68, 68, 0.85);
-    animation: sandiaSlotAlert 0.75s infinite alternate;
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.85) !important;
   }
 
-  @keyframes sandiaSlotAlert {
-    from { transform: scale(1); }
-    to { transform: scale(1.05); }
+  .act-slot.filled-enemy {
+    background: rgba(24, 24, 27, 0.72) !important;
+    border-color: rgba(250, 204, 21, 0.5) !important;
+    color: #fde047;
+    font-size: 0.65rem;
+    font-weight: 900;
   }
 
+  /* Carta colocada encima de la casilla invisible */
   .board-card {
     position: relative;
-    width: 42px;
-    height: 50px;
-    border-radius: 6px;
-    border: 1.5px solid rgba(255, 255, 255, 0.72);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: center;
-    color: #fff;
-    padding: 0;
+    width: 92%;
+    height: 92%;
+    border-radius: 5px;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
     background-size: 100% 100% !important;
     background-repeat: no-repeat !important;
     background-position: center !important;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.78);
-    overflow: hidden;
-  }
-
-  @media (min-width: 640px) {
-    .board-card { width: 68px; height: 76px; }
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
+    pointer-events: none;
   }
 
   .board-card.cloud-masked {
     background: linear-gradient(135deg, #334155, #1e293b) !important;
     border-color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .board-card.cloud-masked::after {
     content: "☁️?";
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 900;
     color: #f8fafc;
-    background: rgba(15, 23, 42, 0.82);
-    padding: 2px 5px;
-    border-radius: 5px;
-    margin-bottom: 6px;
   }
 
   .board-card.invoked-anim {
@@ -627,36 +304,36 @@
   }
   .board-card.state-madura:not(.invoked-anim):not(.cloud-masked) {
     animation: statePulse 2.1s ease-in-out infinite;
-    box-shadow: 0 0 11px rgba(245, 158, 11, 0.6);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
   }
   .board-card.state-podrida:not(.invoked-anim):not(.cloud-masked) {
     animation: stateJitter 0.42s linear infinite;
-    box-shadow: 0 0 12px rgba(168, 85, 247, 0.7);
+    box-shadow: 0 0 11px rgba(168, 85, 247, 0.75);
   }
 
   @keyframes stateBounce {
     0%, 100% { transform: translateY(0px) scale(1); }
-    50% { transform: translateY(-2.5px) scale(1.03, 0.98); }
+    50% { transform: translateY(-2px) scale(1.02, 0.98); }
   }
   @keyframes statePulse {
     0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.04); }
+    50% { transform: scale(1.03); }
   }
   @keyframes stateJitter {
     0%, 100% { transform: rotate(0deg); }
-    25% { transform: rotate(-2deg); }
-    75% { transform: rotate(2deg); }
+    25% { transform: rotate(-1.5deg); }
+    75% { transform: rotate(1.5deg); }
   }
 
   @keyframes summonPop {
     0% {
-      transform: scale(0.2) translateY(10px) rotate(-8deg);
-      filter: brightness(2.2) drop-shadow(0 0 12px #facc15);
-      opacity: 0.2;
+      transform: scale(0.25) translateY(8px) rotate(-6deg);
+      filter: brightness(2.1) drop-shadow(0 0 10px #facc15);
+      opacity: 0.25;
     }
     65% {
-      transform: scale(1.16) translateY(-3px) rotate(2deg);
-      filter: brightness(1.4) drop-shadow(0 0 10px #fde047);
+      transform: scale(1.14) translateY(-2px) rotate(2deg);
+      filter: brightness(1.35);
       opacity: 1;
     }
     100% {
@@ -666,6 +343,64 @@
     }
   }
 
+  /* Lado Izquierdo (Jugador 1) - Fila 1 (5) */
+  .slot[data-side="left"][data-fruit="pera"]     { left: 21.3%; top: 19.6%; width: 5.5%; height: 10.2%; }
+  .slot[data-side="left"][data-fruit="fresa"]    { left: 20.5%; top: 31.3%; width: 5.6%; height: 10.4%; }
+  .slot[data-side="left"][data-fruit="uva"]      { left: 19.8%; top: 42.8%; width: 5.7%; height: 10.8%; }
+  .slot[data-side="left"][data-fruit="kiwi"]     { left: 19.0%; top: 55.2%; width: 5.8%; height: 11.0%; }
+  .slot[data-side="left"][data-fruit="durazno"]  { left: 18.2%; top: 67.8%; width: 5.9%; height: 11.4%; }
+
+  /* Lado Izquierdo (Jugador 1) - Fila 2 (4) */
+  .slot[data-side="left"][data-fruit="banana"]   { left: 27.9%; top: 25.5%; width: 5.5%; height: 10.3%; }
+  .slot[data-side="left"][data-fruit="naranja"]  { left: 27.3%; top: 37.2%; width: 5.6%; height: 10.4%; }
+  .slot[data-side="left"][data-fruit="manzana"]  { left: 26.6%; top: 49.4%; width: 5.7%; height: 10.8%; }
+  .slot[data-side="left"][data-fruit="limon"]    { left: 25.9%; top: 62.0%; width: 5.8%; height: 11.2%; }
+
+  /* Lado Izquierdo (Jugador 1) - Fila 3 (3) */
+  .slot[data-side="left"][data-fruit="pina"]     { left: 34.4%; top: 31.3%; width: 5.4%; height: 10.4%; }
+  .slot[data-side="left"][data-fruit="coco"]     { left: 33.9%; top: 42.8%; width: 5.5%; height: 10.8%; }
+  .slot[data-side="left"][data-fruit="mango"]    { left: 33.3%; top: 55.2%; width: 5.6%; height: 11.0%; }
+
+  /* Lado Izquierdo (Jugador 1) - Fila 4 (1) */
+  .slot[data-side="left"][data-fruit="guayaba"]  { left: 40.6%; top: 42.8%; width: 5.3%; height: 10.8%; }
+
+  /* 2 casillas Trampa / Efecto en lado izquierdo */
+  .act-slot[data-side="left"][data-act-idx="0"] { left: 34.6%; top: 19.6%; width: 5.3%; height: 9.8%; }
+  .act-slot[data-side="left"][data-act-idx="1"] { left: 40.6%; top: 19.6%; width: 5.3%; height: 9.8%; }
+
+  /* Centro Sandía */
+  .sandia-card-slot {
+    left: 46.6%;
+    top: 37.8%;
+    width: 6.8%;
+    height: 21.8%;
+  }
+
+  /* Lado Derecho (Jugador 2) - Fila 1 (5) */
+  .slot[data-side="right"][data-fruit="pera"]     { left: 73.2%; top: 19.6%; width: 5.5%; height: 10.2%; }
+  .slot[data-side="right"][data-fruit="fresa"]    { left: 73.9%; top: 31.3%; width: 5.6%; height: 10.4%; }
+  .slot[data-side="right"][data-fruit="uva"]      { left: 74.5%; top: 42.8%; width: 5.7%; height: 10.8%; }
+  .slot[data-side="right"][data-fruit="kiwi"]     { left: 75.2%; top: 55.2%; width: 5.8%; height: 11.0%; }
+  .slot[data-side="right"][data-fruit="durazno"]  { left: 75.9%; top: 67.8%; width: 5.9%; height: 11.4%; }
+
+  /* Lado Derecho (Jugador 2) - Fila 2 (4) */
+  .slot[data-side="right"][data-fruit="banana"]   { left: 66.6%; top: 25.5%; width: 5.5%; height: 10.3%; }
+  .slot[data-side="right"][data-fruit="naranja"]  { left: 67.1%; top: 37.2%; width: 5.6%; height: 10.4%; }
+  .slot[data-side="right"][data-fruit="manzana"]  { left: 67.7%; top: 49.4%; width: 5.7%; height: 10.8%; }
+  .slot[data-side="right"][data-fruit="limon"]    { left: 68.3%; top: 62.0%; width: 5.8%; height: 11.2%; }
+
+  /* Lado Derecho (Jugador 2) - Fila 3 (3) */
+  .slot[data-side="right"][data-fruit="pina"]     { left: 60.2%; top: 31.3%; width: 5.4%; height: 10.4%; }
+  .slot[data-side="right"][data-fruit="coco"]     { left: 60.6%; top: 42.8%; width: 5.5%; height: 10.8%; }
+  .slot[data-side="right"][data-fruit="mango"]    { left: 61.1%; top: 55.2%; width: 5.6%; height: 11.0%; }
+
+  /* Lado Derecho (Jugador 2) - Fila 4 (1) */
+  .slot[data-side="right"][data-fruit="guayaba"]  { left: 54.1%; top: 42.8%; width: 5.3%; height: 10.8%; }
+
+  /* 2 casillas Trampa / Efecto en lado derecho */
+  .act-slot[data-side="right"][data-act-idx="0"] { left: 54.1%; top: 19.6%; width: 5.3%; height: 9.8%; }
+  .act-slot[data-side="right"][data-act-idx="1"] { left: 60.1%; top: 19.6%; width: 5.3%; height: 9.8%; }
+
   .fx-ring {
     position: absolute;
     width: 44px;
@@ -673,8 +408,7 @@
     margin-left: -22px;
     margin-top: -22px;
     border-radius: 50%;
-    border: 3px solid #facc15;
-    box-shadow: 0 0 14px rgba(250, 204, 21, 0.9);
+    border: 2px solid #fde047;
     animation: ringExpand 0.55s ease-out forwards;
   }
 
@@ -690,10 +424,10 @@
 
   .fx-warp-card {
     position: absolute;
-    width: 52px;
-    height: 66px;
-    margin-left: -26px;
-    margin-top: -33px;
+    width: 48px;
+    height: 60px;
+    margin-left: -24px;
+    margin-top: -30px;
     border-radius: 6px;
     border: 2px solid #fde047;
     background-size: 100% 100%;
@@ -704,8 +438,8 @@
   }
 
   .fx-warp-card.teleporting {
-    transform: scale(1.24) rotate(8deg);
-    filter: brightness(1.6) drop-shadow(0 0 14px #38bdf8);
+    transform: scale(1.22) rotate(6deg);
+    filter: brightness(1.5);
   }
 
   .fx-warp-card.strike-done {
@@ -718,15 +452,17 @@
   .state-podrida { background-color: var(--podrida); }
   .state-especial { background: linear-gradient(135deg, #1e293b, #0f172a); border-color: #facc15; }
 
+  /* Panel inferior compacto con mano y controles */
   #controls-panel {
-    background: #27272a;
-    border: 1px solid #3f3f46;
-    border-radius: 10px;
-    padding: 8px 10px;
-    margin-top: 6px;
+    width: 100%;
+    background: rgba(24, 24, 27, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 5px 8px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
+    z-index: 20;
   }
 
   .actions-row {
@@ -735,75 +471,96 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 6px;
+    font-size: 0.7rem;
+  }
+
+  .hud-pills-inline {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    color: #d4d4d8;
+    font-weight: 700;
+  }
+
+  .shield-pill {
+    background: rgba(34, 197, 94, 0.22);
+    border: 1px solid #4ade80;
+    color: #bbf7d0;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 0.62rem;
+  }
+
+  .cloud-pill {
+    background: rgba(148, 163, 184, 0.24);
+    border: 1px solid #cbd5e1;
+    color: #f8fafc;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 0.62rem;
   }
 
   #hand {
     display: flex;
-    gap: 7px;
+    gap: 6px;
     overflow-x: auto;
-    padding: 4px 2px;
-    min-height: 104px;
+    padding: 2px;
+    min-height: 68px;
+    align-items: center;
   }
 
   .hand-card {
-    min-width: 74px;
-    height: 98px;
-    border-radius: 10px;
+    min-width: 50px;
+    height: 66px;
+    border-radius: 7px;
     border: 2px solid #71717a;
     padding: 0;
     cursor: pointer;
     background-size: 100% 100% !important;
     background-repeat: no-repeat !important;
     background-position: center !important;
-    overflow: hidden;
-    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    flex-shrink: 0;
+    transition: transform 0.14s ease, border-color 0.14s ease;
   }
 
-  .hand-card:hover {
-    transform: translateY(-3px);
-  }
-
+  .hand-card:hover { transform: translateY(-2px); }
   .hand-card.selected {
-    border: 3px solid #facc15;
-    transform: translateY(-6px);
-    box-shadow: 0 6px 14px rgba(250, 204, 21, 0.35);
+    border: 2.5px solid #facc15;
+    transform: translateY(-4px);
+    box-shadow: 0 4px 10px rgba(250, 204, 21, 0.4);
   }
 
   #effect-modal {
     display: none;
-    background: #18181b;
-    border: 2px solid #facc15;
-    border-radius: 8px;
-    padding: 8px;
-    gap: 6px;
+    background: #121417;
+    border: 1.5px solid #facc15;
+    border-radius: 7px;
+    padding: 6px 8px;
+    gap: 5px;
     flex-direction: column;
   }
 
-  #effect-modal.open {
-    display: flex;
-  }
-
-  .effect-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
+  #effect-modal.open { display: flex; }
+  .effect-options { display: flex; flex-wrap: wrap; gap: 4px; }
 
   #log {
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     color: #e4e4e7;
-    background: #18181b;
-    padding: 7px 10px;
-    border-radius: 6px;
+    background: rgba(12, 14, 17, 0.9);
+    padding: 4px 8px;
+    border-radius: 5px;
     border-left: 3px solid #facc15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .rad-puddle {
     position: absolute;
     left: 50%;
     top: 56%;
-    width: 44px;
-    height: 20px;
+    width: 34px;
+    height: 16px;
     transform: translate(-50%, -50%) scale(1);
     border-radius: 55% 45% 60% 40% / 60% 50% 50% 40%;
     pointer-events: none;
@@ -817,20 +574,9 @@
     opacity: 0;
   }
 
-  .rad-puddle.puddle-verde {
-    background: radial-gradient(circle, rgba(74, 222, 128, 0.88) 0%, rgba(22, 163, 74, 0.36) 72%, transparent 100%);
-    box-shadow: 0 0 10px rgba(74, 222, 128, 0.55);
-  }
-
-  .rad-puddle.puddle-madura {
-    background: radial-gradient(circle, rgba(251, 191, 36, 0.9) 0%, rgba(217, 119, 6, 0.4) 72%, transparent 100%);
-    box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
-  }
-
-  .rad-puddle.puddle-podrida {
-    background: radial-gradient(circle, rgba(192, 132, 252, 0.9) 0%, rgba(107, 33, 168, 0.42) 72%, transparent 100%);
-    box-shadow: 0 0 10px rgba(168, 85, 247, 0.62);
-  }
+  .rad-puddle.puddle-verde { background: radial-gradient(circle, rgba(74, 222, 128, 0.88) 0%, rgba(22, 163, 74, 0.36) 72%, transparent 100%); }
+  .rad-puddle.puddle-madura { background: radial-gradient(circle, rgba(251, 191, 36, 0.9) 0%, rgba(217, 119, 6, 0.4) 72%, transparent 100%); }
+  .rad-puddle.puddle-podrida { background: radial-gradient(circle, rgba(192, 132, 252, 0.9) 0%, rgba(107, 33, 168, 0.42) 72%, transparent 100%); }
 
   .rot-banner-overlay {
     position: absolute;
@@ -842,139 +588,104 @@
     z-index: 45;
     pointer-events: none;
     text-align: center;
-    padding: 16px;
+    padding: 12px;
   }
 
-  .rot-banner-overlay.active {
-    display: flex;
-  }
+  .rot-banner-overlay.active { display: flex; }
 
   .rot-banner-card {
-    max-width: 270px;
+    max-width: 250px;
     width: 100%;
     background: #18181b;
-    border: 2.5px solid #facc15;
-    border-radius: 14px;
-    padding: 14px;
-    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.92);
+    border: 2px solid #facc15;
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.9);
   }
 
   .rot-banner-card.checkmate-alert {
     border-color: #ef4444;
     background: linear-gradient(180deg, #2b0d0d 0%, #18181b 100%);
-    box-shadow: 0 0 28px rgba(239, 68, 68, 0.75);
   }
 
   .rot-banner-card img {
     width: 100%;
-    max-height: 220px;
+    max-height: 150px;
     object-fit: contain;
-    border-radius: 8px;
+    border-radius: 6px;
     display: block;
-    margin: 0 auto 8px;
+    margin: 0 auto 6px;
   }
 
-  .rot-banner-title {
-    font-size: 1.25rem;
-    font-weight: 900;
-    color: #fde047;
-    letter-spacing: 0.6px;
-  }
-
-  .rot-banner-card.checkmate-alert .rot-banner-title {
-    color: #fca5a5;
-    font-size: 1.35rem;
-  }
-
-  .rot-banner-sub {
-    font-size: 0.8rem;
-    color: #f4f4f5;
-    margin-top: 5px;
-    line-height: 1.35;
-  }
+  .rot-banner-title { font-size: 1rem; font-weight: 900; color: #fde047; }
+  .rot-banner-card.checkmate-alert .rot-banner-title { color: #fca5a5; }
+  .rot-banner-sub { font-size: 0.72rem; color: #f4f4f5; margin-top: 3px; }
 </style>
 </head>
 <body>
+<div class="app-shell">
+  <header>
+    <h1>ROT – 1v1 EN VIVO</h1>
+    <div id="status-bar">Conectando sala...</div>
+    <div class="hud-right">
+      <div id="sync-badge">Sync: --</div>
+      <div id="timer-badge">⏱ 20s</div>
+      <div id="deck-counter">Mazo: 0</div>
+    </div>
+  </header>
 
-<header>
-  <h1>ROT – 1v1 EN VIVO</h1>
-  <div id="status-bar">Conectando sala...</div>
-  <div class="hud-right">
-    <div id="sync-badge">Sync: --</div>
-    <div id="timer-badge">⏱ 20s</div>
-    <div id="deck-counter">Mazo: 0</div>
-  </div>
-</header>
-
-<div id="lobby-bar">
-  <div class="role-controls">
-    <span>Sala:</span>
-    <input type="text" id="room-input" value="sala-rot-1">
-    <button class="btn btn-secondary" id="join-room-btn">Entrar</button>
-  </div>
-  <div class="role-controls">
-    <button class="btn btn-role active" id="role-p1-btn">Soy Jugador 1</button>
-    <button class="btn btn-role" id="role-p2-btn">Soy Jugador 2</button>
-    <button class="btn" id="reset-game-btn">Nueva Partida</button>
-  </div>
-</div>
-
-<div id="board">
-  <div class="lab-pipe left-pipe"></div>
-  <div class="lab-pipe right-pipe"></div>
-  <canvas id="lab-canvas"></canvas>
-  <div id="fx-layer"></div>
-  <div class="rot-banner-overlay" id="rot-banner-overlay">
-    <div class="rot-banner-card" id="rot-banner-card"></div>
+  <div id="lobby-bar">
+    <div class="role-controls">
+      <span>Sala:</span>
+      <input type="text" id="room-input" value="sala-rot-1">
+      <button class="btn btn-secondary" id="join-room-btn">Entrar</button>
+    </div>
+    <div class="role-controls">
+      <button class="btn btn-role active" id="role-p1-btn">Soy Jugador 1</button>
+      <button class="btn btn-role" id="role-p2-btn">Soy Jugador 2</button>
+      <button class="btn" id="reset-game-btn">Nueva Partida</button>
+    </div>
   </div>
 
-  <div class="field-label">
-    <span id="top-field-title">RIVAL (J2)</span>
-    <span id="top-count">Campo: 0/15 • Mano: 0</span>
-  </div>
+  <div class="stage-wrapper">
+    <div id="board">
+      <video class="video-fondo-rot" autoplay loop muted playsinline>
+        <source src="assets/tablero-rot-loop.mp4" type="video/mp4">
+      </video>
+      <canvas id="lab-canvas"></canvas>
+      <div id="fx-layer"></div>
+      <div class="rot-banner-overlay" id="rot-banner-overlay">
+        <div class="rot-banner-card" id="rot-banner-card"></div>
+      </div>
 
-  <div class="arena-split">
-    <div class="player-field" id="top-field"></div>
-    <div class="activators-col" id="top-activators"></div>
-  </div>
-
-  <div class="center-divider">
-    <div class="sandia-card-slot" id="sandia-slot" data-fruit="sandia">
-      <div class="slot-content" id="sandia-slot-content">
-        <div class="slot-title">SANDÍA</div>
+      <div class="overlay-board-layer" id="overlay-board-layer">
+        <div class="sandia-card-slot" id="sandia-slot" data-fruit="sandia">
+          <div class="slot-content" id="sandia-slot-content"></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="arena-split">
-    <div class="player-field" id="bottom-field"></div>
-    <div class="activators-col" id="bottom-activators"></div>
-  </div>
-
-  <div class="field-label">
-    <span id="bottom-field-title">TU CAMPO (J1)</span>
-    <span id="bottom-count">Campo: 0/15 • Mano: 0</span>
-  </div>
-</div>
-
-<div id="controls-panel">
-  <div class="actions-row">
-    <div style="font-size:0.72rem; color:#d4d4d8;">
-      20s/turno • 3 casillas TRAMPA / EFECTO • Avance libre y duelo directo si ambos tienen la fruta
+  <div id="controls-panel">
+    <div class="actions-row">
+      <div class="hud-pills-inline">
+        <span id="left-side-summary">◀ Tu Lado: 0/13 • Mano: 0</span>
+        <span id="right-side-summary">Rival: 0/13 • Mano: 0 ▶</span>
+      </div>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button class="btn btn-secondary" id="attack-btn">Ataque (0/1)</button>
+        <button class="btn" id="end-turn-btn">Terminar Turno</button>
+      </div>
     </div>
-    <div style="display:flex; gap:5px; flex-wrap:wrap;">
-      <button class="btn btn-secondary" id="attack-btn">Ataque (0/1)</button>
-      <button class="btn" id="end-turn-btn">Terminar Turno</button>
+
+    <div id="effect-modal">
+      <div id="effect-title" style="font-size:0.74rem; font-weight:bold; color:#fde047;"></div>
+      <div class="effect-options" id="effect-options"></div>
     </div>
-  </div>
 
-  <div id="effect-modal">
-    <div id="effect-title" style="font-size:0.78rem; font-weight:bold; color:#fde047;"></div>
-    <div class="effect-options" id="effect-options"></div>
+    <div id="hand"></div>
+    <div id="log">Elige tu rol (Jugador 1 o Jugador 2) y toca Nueva Partida.</div>
   </div>
-
-  <div id="hand"></div>
-  <div id="log">Elige tu rol (Jugador 1 o Jugador 2) y toca Nueva Partida.</div>
 </div>
 
 <script type="module">
@@ -997,8 +708,8 @@
 
   const TURN_SECONDS = 20;
 
-  const ROW_1_BASE = ['pera', 'cereza', 'fresa', 'uva', 'kiwi', 'durazno'];
-  const ROW_2 = ['banana', 'naranja', 'manzana', 'papaya', 'limon'];
+  const ROW_1_BASE = ['pera', 'fresa', 'uva', 'kiwi', 'durazno'];
+  const ROW_2 = ['banana', 'naranja', 'manzana', 'limon'];
   const ROW_3 = ['pina', 'coco', 'mango'];
   const ROW_4 = ['guayaba'];
   const FRUITS = [...ROW_1_BASE, ...ROW_2, ...ROW_3, ...ROW_4];
@@ -1019,37 +730,33 @@
 
   const VERTICAL_LANES = [
     { label: 'Carril 1 (Pera → Banana → Piña → Guayaba)', fruits: ['pera', 'banana', 'pina', 'guayaba'] },
-    { label: 'Carril 2 (Cereza → Banana/Naranja → Piña/Coco → Guayaba)', fruits: ['cereza', 'banana', 'naranja', 'pina', 'coco', 'guayaba'] },
-    { label: 'Carril 3 (Fresa → Naranja/Manzana → Coco → Guayaba)', fruits: ['fresa', 'naranja', 'manzana', 'coco', 'guayaba'] },
-    { label: 'Carril 4 (Uva → Manzana/Papaya → Coco/Mango → Guayaba)', fruits: ['uva', 'manzana', 'papaya', 'coco', 'mango', 'guayaba'] },
-    { label: 'Carril 5 (Kiwi → Papaya/Limón → Mango → Guayaba)', fruits: ['kiwi', 'papaya', 'limon', 'mango', 'guayaba'] },
-    { label: 'Carril 6 (Durazno → Limón → Mango → Guayaba)', fruits: ['durazno', 'limon', 'mango', 'guayaba'] }
+    { label: 'Carril 2 (Fresa → Banana/Naranja → Piña/Coco → Guayaba)', fruits: ['fresa', 'banana', 'naranja', 'pina', 'coco', 'guayaba'] },
+    { label: 'Carril 3 (Uva → Naranja/Manzana → Coco → Guayaba)', fruits: ['uva', 'naranja', 'manzana', 'coco', 'guayaba'] },
+    { label: 'Carril 4 (Kiwi → Manzana/Limón → Coco/Mango → Guayaba)', fruits: ['kiwi', 'manzana', 'limon', 'coco', 'mango', 'guayaba'] },
+    { label: 'Carril 5 (Durazno → Limón → Mango → Guayaba)', fruits: ['durazno', 'limon', 'mango', 'guayaba'] }
   ];
 
   const PREREQUISITES = {
-    pera: [], cereza: [], fresa: [], uva: [], kiwi: [], durazno: [],
-    banana: ['pera', 'cereza'],
-    naranja: ['cereza', 'fresa'],
-    manzana: ['fresa', 'uva'],
-    papaya: ['uva', 'kiwi'],
+    pera: [], fresa: [], uva: [], kiwi: [], durazno: [],
+    banana: ['pera', 'fresa'],
+    naranja: ['fresa', 'uva'],
+    manzana: ['uva', 'kiwi'],
     limon: ['kiwi', 'durazno'],
     pina: ['banana', 'naranja'],
-    coco: ['naranja', 'manzana', 'papaya'],
-    mango: ['papaya', 'limon'],
+    coco: ['naranja', 'manzana', 'limon'],
+    mango: ['manzana', 'limon'],
     guayaba: ['pina', 'coco', 'mango']
   };
 
   const PATH_GRAPH = {
     pera: ['banana'],
-    cereza: ['banana', 'naranja'],
-    fresa: ['naranja', 'manzana'],
-    uva: ['manzana', 'papaya'],
-    kiwi: ['papaya', 'limon'],
+    fresa: ['banana', 'naranja'],
+    uva: ['naranja', 'manzana'],
+    kiwi: ['manzana', 'limon'],
     durazno: ['limon'],
     banana: ['pina'],
     naranja: ['pina', 'coco'],
-    manzana: ['coco'],
-    papaya: ['coco', 'mango'],
+    manzana: ['coco', 'mango'],
     limon: ['mango'],
     pina: ['guayaba'],
     coco: ['guayaba'],
@@ -1289,7 +996,7 @@
           deck,
           hands: { p1: p1Hand, p2: p2Hand },
           board: { p1: {}, p2: {} },
-          activators: { p1: [null, null, null], p2: [null, null, null] },
+          activators: { p1: [null, null], p2: [null, null] },
           sandiaCard: null,
           sandiaOwner: null,
           usedFruitAttacks: { p1: {}, p2: {} },
@@ -1308,8 +1015,8 @@
   }
 
   function normalizeState(raw) {
-    const act1 = raw?.activators?.p1 || [null, null, null];
-    const act2 = raw?.activators?.p2 || [null, null, null];
+    const act1 = raw?.activators?.p1 || [null, null];
+    const act2 = raw?.activators?.p2 || [null, null];
     return {
       gameId: raw?.gameId || 'match-legacy',
       deck: raw?.deck || [],
@@ -1322,8 +1029,8 @@
         p2: raw?.board?.p2 || {}
       },
       activators: {
-        p1: [act1[0] || null, act1[1] || null, act1[2] || null],
-        p2: [act2[0] || null, act2[1] || null, act2[2] || null]
+        p1: [act1[0] || null, act1[1] || null],
+        p2: [act2[0] || null, act2[1] || null]
       },
       sandiaCard: raw?.sandiaCard || null,
       sandiaOwner: raw?.sandiaOwner || null,
@@ -1347,8 +1054,8 @@
 
   function getSlotElement(owner, fruit) {
     if (fruit === 'sandia') return document.getElementById('sandia-slot');
-    const containerId = owner === myRole ? 'bottom-field' : 'top-field';
-    return document.querySelector(`#${containerId} [data-fruit="${fruit}"]`);
+    const side = owner === myRole ? 'left' : 'right';
+    return document.querySelector(`.slot[data-side="${side}"][data-fruit="${fruit}"]`);
   }
 
   function getRelativeCenter(el, boardEl) {
@@ -1540,8 +1247,6 @@
     return p1HasSemilla || p2HasSemilla;
   }
 
-  // Avance libre por defecto: solo exige prerrequisito propio si la fruta lo tiene.
-  // Si el rival ya tiene esa misma fruta en su campo, se habilita duelo directo al colocar/chocar.
   function hasSameFruitDuelOnBoard(stateObj, owner, fruit) {
     const enemy = owner === 'p1' ? 'p2' : 'p1';
     return Boolean(stateObj?.board?.[enemy]?.[fruit]);
@@ -1561,7 +1266,7 @@
     const board = stateObj.board?.[role] || {};
     const enemy = role === 'p1' ? 'p2' : 'p1';
     const enemyBoard = stateObj.board?.[enemy] || {};
-    const acts = stateObj.activators?.[role] || [null, null, null];
+    const acts = stateObj.activators?.[role] || [null, null];
 
     for (const card of hand) {
       if (SPECIAL_TYPES.includes(card.fruit) && acts.some(a => a === null)) {
@@ -1850,7 +1555,6 @@
       return;
     }
 
-    // Fertilizante: escudo protector por 1 turno bloqueando cualquier ataque
     if (currentItem.type === 'fertilizante') {
       const next = structuredClone(gameState);
       next.fertilizerShield[myRole] = true;
@@ -1867,7 +1571,6 @@
       return;
     }
 
-    // Nube: nubla por 1 turno la jugada del usuario frente al rival
     if (currentItem.type === 'nube') {
       const next = structuredClone(gameState);
       next.cloudTurn = myRole;
@@ -1884,7 +1587,6 @@
       return;
     }
 
-    // Sol: roba las cartas verdes del rival (aunque ya estén podridas o tenga versión madura en mano) y las pasa a tu campo en MADURA
     if (currentItem.type === 'sol') {
       const next = structuredClone(gameState);
       const enemyBoard = next.board[enemyRole] || {};
@@ -1950,7 +1652,7 @@
       };
       if (!enemyHasGusano) {
         next.winner = myRole;
-        next.lastLog = `🌱🏆 ¡${actorName} activó SEMILLA, brotó una SANDÍA (${stateChoice.toUpperCase()}) y GANÓ LA PARTIDA!`;
+        next.lastLog = `🏆 ¡${actorName} activó SEMILLA, brotó una SANDÍA (${stateChoice.toUpperCase()}) y GANÓ LA PARTIDA!`;
       } else {
         next.lastLog = `🌱🚨 ¡${actorName} germinó una SANDÍA (${stateChoice.toUpperCase()})! ¡ALERTA: el rival debe responder ya!`;
       }
@@ -2101,7 +1803,6 @@
       return;
     }
 
-    // Colocar fruta o resolver duelo directo si el rival ya tiene esa misma fruta en el campo
     if (selectedHandIndex !== null && slotOwner === myRole) {
       const card = myHand[selectedHandIndex];
       if (!card || card.fruit !== fruit) return;
@@ -2209,7 +1910,6 @@
       drewNote = ' (+1 carta automática)';
     }
 
-    // Limpiar efectos de 1 turno al cerrar el turno del jugador activo
     next.fertilizerShield[myRole] = false;
     if (next.cloudTurn === myRole) {
       next.cloudTurn = null;
@@ -2224,40 +1924,94 @@
     await saveGameState(next);
   }
 
-  function renderActivators(containerId, owner) {
-    const col = document.getElementById(containerId);
-    col.innerHTML = `<div class="act-header">TRAMPA / EFECTO</div><div class="act-slots-wrap" id="${containerId}-slots"></div>`;
-    const wrap = document.getElementById(`${containerId}-slots`);
-    const list = gameState.activators[owner] || [null, null, null];
+  function renderOverlaySlotsForOwner(owner, side) {
+    const layer = document.getElementById('overlay-board-layer');
+    if (!layer) return;
+
+    layer.querySelectorAll(`[data-side="${side}"]`).forEach(el => el.remove());
+
+    const activePath = getWinningPathFruits(owner);
     const myHand = gameState.hands[myRole] || [];
     const selectedCard = selectedHandIndex !== null ? myHand[selectedHandIndex] : null;
+    const enemyRole = getEnemyRole();
+    const isCloudMaskedForMe = owner !== myRole && gameState.cloudTurn === owner;
 
-    list.forEach((item, idx) => {
+    FRUITS.forEach(fruit => {
       const slot = document.createElement('div');
-      slot.className = 'act-slot';
+      slot.className = 'slot';
+      slot.dataset.side = side;
+      slot.dataset.fruit = fruit;
+      slot.title = fruit.toUpperCase();
 
-      if (owner === myRole) {
-        if (!item) {
-          slot.innerHTML = `<div>TRAMPA /</div><div>EFECTO ${idx + 1}</div>`;
-          if (canStillPlayInTurn() && selectedCard && SPECIAL_TYPES.includes(selectedCard.fruit)) {
-            slot.classList.add('highlight');
-          }
-        } else {
-          slot.classList.add('filled-own');
-          slot.style.backgroundImage = `url('${getCardImagePath(item.type, 'especial')}')`;
-          slot.title = item.type.toUpperCase();
+      if (activePath.includes(fruit)) slot.classList.add('path-active');
+      if (pendingHitKey === `${owner}:${fruit}`) slot.classList.add('hit-flash');
+
+      const canDuel = owner === myRole && hasSameFruitDuelOnBoard(gameState, myRole, fruit);
+      if (canDuel) slot.classList.add('duel-ready');
+
+      if (canStillPlayInTurn()) {
+        if (selectedCard && owner === myRole && selectedCard.fruit === fruit && canPlaceFruitOnBoard(myRole, fruit)) {
+          slot.classList.add('highlight');
         }
-        slot.onclick = () => handleActivatorClick(idx);
-      } else {
-        if (!item) {
-          slot.innerHTML = `<div>TRAMPA /</div><div>EFECTO ${idx + 1}</div>`;
-        } else {
-          slot.classList.add('filled-enemy');
-          slot.innerHTML = `<div style="font-size:0.95rem;">?</div><div>OCULTA</div>`;
+        if (attackMode && owner === enemyRole && !gameState.fertilizerShield?.[enemyRole] && gameState.board[enemyRole][fruit] && !gameState.usedFruitAttacks[myRole][fruit]) {
+          const hasAttacker = (selectedCard?.fruit === fruit) || Boolean(gameState.board[myRole][fruit]);
+          if (hasAttacker) slot.classList.add('targetable');
         }
       }
 
-      wrap.appendChild(slot);
+      slot.onclick = () => handleSlotClick(owner, fruit);
+
+      const content = document.createElement('div');
+      content.className = 'slot-content';
+
+      const placed = gameState.board[owner][fruit];
+      if (placed) {
+        const cardEl = document.createElement('div');
+        const shouldAnimateSummon = pendingSummonKey === `${owner}:${fruit}`;
+        if (isCloudMaskedForMe) {
+          cardEl.className = `board-card cloud-masked ${shouldAnimateSummon ? 'invoked-anim' : ''}`;
+        } else {
+          cardEl.className = `board-card state-${placed.state} ${shouldAnimateSummon ? 'invoked-anim' : ''}`;
+          cardEl.style.backgroundImage = `url('${getCardImagePath(fruit, placed.state)}')`;
+        }
+        content.appendChild(cardEl);
+      }
+
+      slot.appendChild(content);
+      layer.appendChild(slot);
+    });
+
+    const actList = gameState.activators[owner] || [null, null];
+    [0, 1].forEach(idx => {
+      const item = actList[idx] || null;
+      const actSlot = document.createElement('div');
+      actSlot.className = 'act-slot';
+      actSlot.dataset.side = side;
+      actSlot.dataset.actIdx = String(idx);
+
+      if (owner === myRole) {
+        if (!item) {
+          if (canStillPlayInTurn() && selectedCard && SPECIAL_TYPES.includes(selectedCard.fruit)) {
+            actSlot.classList.add('highlight');
+          }
+        } else {
+          actSlot.classList.add('filled-own');
+          const cardEl = document.createElement('div');
+          cardEl.className = 'board-card state-especial';
+          cardEl.style.backgroundImage = `url('${getCardImagePath(item.type, 'especial')}')`;
+          actSlot.appendChild(cardEl);
+          actSlot.title = item.type.toUpperCase();
+        }
+        actSlot.onclick = () => handleActivatorClick(idx);
+      } else {
+        if (item) {
+          actSlot.classList.add('filled-enemy');
+          actSlot.textContent = '?';
+          actSlot.title = 'Trampa / Efecto oculto del rival';
+        }
+      }
+
+      layer.appendChild(actSlot);
     });
   }
 
@@ -2337,70 +2091,6 @@
     opts.appendChild(cancel);
   }
 
-  function renderFieldRows(containerId, owner, inverted) {
-    const container = document.getElementById(containerId);
-    container.innerHTML = '';
-    const rows = inverted
-      ? [ROW_1_BASE, ROW_2, ROW_3, ROW_4]
-      : [ROW_4, ROW_3, ROW_2, ROW_1_BASE];
-
-    const activePath = getWinningPathFruits(owner);
-    const myHand = gameState.hands[myRole] || [];
-    const selectedCard = selectedHandIndex !== null ? myHand[selectedHandIndex] : null;
-    const enemyRole = getEnemyRole();
-    const isCloudMaskedForMe = owner !== myRole && gameState.cloudTurn === owner;
-
-    rows.forEach(rowFruits => {
-      const rowDiv = document.createElement('div');
-      rowDiv.className = 'row';
-
-      rowFruits.forEach(fruit => {
-        const slot = document.createElement('div');
-        slot.className = 'slot';
-        slot.dataset.fruit = fruit;
-        if (activePath.includes(fruit)) slot.classList.add('path-active');
-        if (pendingHitKey === `${owner}:${fruit}`) slot.classList.add('hit-flash');
-
-        const canDuel = owner === myRole && hasSameFruitDuelOnBoard(gameState, myRole, fruit);
-        if (canDuel) slot.classList.add('duel-ready');
-
-        if (canStillPlayInTurn()) {
-          if (selectedCard && owner === myRole && selectedCard.fruit === fruit && canPlaceFruitOnBoard(myRole, fruit)) {
-            slot.classList.add('highlight');
-          }
-          if (attackMode && owner === enemyRole && !gameState.fertilizerShield?.[enemyRole] && gameState.board[enemyRole][fruit] && !gameState.usedFruitAttacks[myRole][fruit]) {
-            const hasAttacker = (selectedCard?.fruit === fruit) || Boolean(gameState.board[myRole][fruit]);
-            if (hasAttacker) slot.classList.add('targetable');
-          }
-        }
-
-        slot.onclick = () => handleSlotClick(owner, fruit);
-
-        const content = document.createElement('div');
-        content.className = 'slot-content';
-        content.innerHTML = `<div class="slot-title">${fruit.toUpperCase()}</div>`;
-
-        const placed = gameState.board[owner][fruit];
-        if (placed) {
-          const cardEl = document.createElement('div');
-          const shouldAnimateSummon = pendingSummonKey === `${owner}:${fruit}`;
-          if (isCloudMaskedForMe) {
-            cardEl.className = `board-card cloud-masked ${shouldAnimateSummon ? 'invoked-anim' : ''}`;
-          } else {
-            cardEl.className = `board-card state-${placed.state} ${shouldAnimateSummon ? 'invoked-anim' : ''}`;
-            cardEl.style.backgroundImage = `url('${getCardImagePath(fruit, placed.state)}')`;
-          }
-          content.appendChild(cardEl);
-        }
-
-        slot.appendChild(content);
-        rowDiv.appendChild(slot);
-      });
-
-      container.appendChild(rowDiv);
-    });
-  }
-
   function renderSandiaCenterSlot(canPlayNow, selectedCard, canWin, myPath) {
     const boardEl = document.getElementById('board');
     const sandiaSlot = document.getElementById('sandia-slot');
@@ -2474,15 +2164,13 @@
       document.getElementById('status-bar').textContent = `Turno rival (${gameState.turn === 'p1' ? 'J1' : 'J2'})`;
     }
 
-    const topShield = gameState.fertilizerShield?.[enemyRole] ? `<span class="shield-pill">🛡️ ESCUDO</span>` : '';
-    const topCloud = gameState.cloudTurn === enemyRole ? `<span class="cloud-pill">☁️ NUBE</span>` : '';
-    const botShield = gameState.fertilizerShield?.[myRole] ? `<span class="shield-pill">🛡️ ESCUDO</span>` : '';
-    const botCloud = gameState.cloudTurn === myRole ? `<span class="cloud-pill">☁️ NUBE</span>` : '';
+    const rightShield = gameState.fertilizerShield?.[enemyRole] ? `<span class="shield-pill">🛡️ ESCUDO</span>` : '';
+    const rightCloud = gameState.cloudTurn === enemyRole ? `<span class="cloud-pill">☁️ NUBE</span>` : '';
+    const leftShield = gameState.fertilizerShield?.[myRole] ? `<span class="shield-pill">🛡️ ESCUDO</span>` : '';
+    const leftCloud = gameState.cloudTurn === myRole ? `<span class="cloud-pill">☁️ NUBE</span>` : '';
 
-    document.getElementById('top-field-title').innerHTML = `RIVAL (${enemyRole === 'p1' ? 'J1' : 'J2'}) ${topShield} ${topCloud}`;
-    document.getElementById('bottom-field-title').innerHTML = `TU CAMPO (${myRole === 'p1' ? 'J1' : 'J2'}) ${botShield} ${botCloud}`;
-    document.getElementById('top-count').textContent = `Campo: ${enemyFieldCount}/15 • Mano: ${enemyHand.length}`;
-    document.getElementById('bottom-count').textContent = `Campo: ${myFieldCount}/15 • Mano: ${myHand.length}`;
+    document.getElementById('left-side-summary').innerHTML = `◀ TU LADO (${myRole === 'p1' ? 'J1' : 'J2'}): ${myFieldCount}/13 • Mano: ${myHand.length} ${leftShield} ${leftCloud}`;
+    document.getElementById('right-side-summary').innerHTML = `RIVAL (${enemyRole === 'p1' ? 'J1' : 'J2'}): ${enemyFieldCount}/13 • Mano: ${enemyHand.length} ${rightShield} ${rightCloud} ▶`;
 
     const selectedCard = selectedHandIndex !== null ? myHand[selectedHandIndex] : null;
     renderSandiaCenterSlot(canPlayNow, selectedCard, canWin, myPath);
@@ -2494,10 +2182,8 @@
       : (attackMode ? 'Cancelar' : `Ataque (${gameState.attackedThisTurn ? '1' : '0'}/1)`);
     document.getElementById('end-turn-btn').disabled = !isMyTurn();
 
-    renderFieldRows('top-field', enemyRole, true);
-    renderFieldRows('bottom-field', myRole, false);
-    renderActivators('top-activators', enemyRole);
-    renderActivators('bottom-activators', myRole);
+    renderOverlaySlotsForOwner(myRole, 'left');
+    renderOverlaySlotsForOwner(enemyRole, 'right');
     renderEffectModal();
     resizeLabCanvas();
 
@@ -2528,7 +2214,15 @@
   document.getElementById('end-turn-btn').onclick = () => handleEndTurn(false);
   document.getElementById('sandia-slot').onclick = handlePlaceSandia;
 
+  document.getElementById('rotate-hint')?.classList.add('show-portrait-hint');
+  if (screen.orientation && typeof screen.orientation.lock === 'function') {
+    screen.orientation.lock('landscape').catch(() => {});
+  }
+  window.addEventListener('resize', () => {
+    if (gameState) renderAll();
+  });
   connectToRoom();
 </script>
+
 </body>
 </html>
